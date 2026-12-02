@@ -2,6 +2,7 @@
 %==========================================================
 \subsection{The ancestral distribution and Eq.~4}
 %==========================================================
+Framed boxes marked \textsf{Board} hold what goes on the blackboard. The rest is supporting material.
 
 \paragraph{Definitions.}
 Sample one individual uniformly at time $T$. For $t<T$ and population composition $x(t)=x$,
@@ -12,8 +13,27 @@ Equivalently, $w_g$ is the expected fraction of the time-$T$ population descendi
 The per-capita version $v_g = w_g/x_g = e^{\Psi_g}$ is the reproductive value of a type-$g$ individual, and $\Psi_g = \log(w_g/x_g)$ is the fitness potential (Eq.~1).
 Boundary condition: $w_g(x,T)=x_g$, i.e.\ $\Psi_g(x,T)=0$.
 
+\emph{How $w$ differs from $x$.} Both are distributions over genotypes, but they weight the individuals alive at $t$ differently.
+$x_g$ is the probability that an individual sampled at $t$ has type $g$, so every individual counts $1/N$.
+$w_g$ is the probability that the \emph{ancestor} of an individual sampled at $T$ has type $g$. Each individual at $t$ counts by its expected share of the time-$T$ population, and individuals whose line dies out count zero.
+So $w$ is $x$ reweighted by reproductive success over $[t,T]$, and $v_g=w_g/x_g$ is the reweighting factor. Unlike $x$, $w$ depends on the future: on $T-t$, $f$, $\mu$, $N_e$ and the whole composition.
+Example (two alleles, $\mu=0$, $T-t\to\infty$, $\sigma=10$): a mutant at $x_2=0.1$ has $w_2=(1-e^{-1})/(1-e^{-10})\approx0.63$. It makes up 10\% of the population but accounts for about 63\% of the ancestry.
+$w=x$ exactly when all individuals have equal \emph{expected} descendant shares (neutrality). Drift makes realised shares unequal but not their expectations.
+
 \emph{Key assumption (exchangeability).} The population state is fully described by $x$, so all type-$g$ individuals alive at $t$ are interchangeable. Each therefore has the same expected descendant share, $v_g(x,t)/N$, and $w_g = x_g v_g$. Everything below uses this. It fails if there is hidden structure, e.g.\ fitness variation within a genotype class or spatial structure.
 Scaled parameters, used from here on: $\sigma = 2N_e f$ and $\theta = 2N_e\mu$, with time measured in units of $N_e$ where stated.
+
+\begin{board}
+Sample one individual at $T$; look at its ancestor at $t<T$:
+\[
+w_g(x,t) = P(\text{ancestor at } t \text{ is } g \mid x(t)=x), \qquad w_g(x,T)=x_g .
+\]
+\[
+v_g = \frac{w_g}{x_g}\ \ (\text{reproductive value}), \qquad \Psi_g=\log v_g\ \ (\text{fitness potential}).
+\]
+$x_g$: each individual at $t$ counts $1/N$. \quad $w_g$: each counts by its share of the population at $T$.\\
+Example: $x_2=0.1$, $\sigma=10$ $\Rightarrow$ $w_2\approx0.63$.
+\end{board}
 
 \paragraph{The Kimura operator.}
 $L_x$ is the backward generator of the Wright--Fisher diffusion, $\E[F(x(t+dt))\mid x(t)=x] = F(x) + dt\,L_xF(x)$:
@@ -26,6 +46,13 @@ For two alleles ($x=x_2$):
 $L_x = [\mu_{12}(1-x)-\mu_{21}x]\partial_x + (f_2-f_1)\,x(1-x)\,\partial_x + \frac{x(1-x)}{2N_e}\partial_x^2$.
 
 \emph{Possible typos in App.~B} (check against the typeset PDF): $L^{\rm sel}$ is printed without the factor $x_h$, which replicator dynamics requires. The right-hand side of Eq.~B2 ends in $L^{\rm mut}\Psi_g$, which should be $L^{\rm sel}\Psi_g$.
+
+\begin{board}
+$\E[F(x(t+dt))\mid x] = F(x) + dt\,L_xF(x)$. \ Two alleles, $s=f_2-f_1$:
+\[
+L_x = \underbrace{\big[\mu_{12}(1-x)-\mu_{21}x\big]\partial_x}_{\text{mutation}} + \underbrace{s\,x(1-x)\,\partial_x}_{\text{selection}} + \underbrace{\frac{x(1-x)}{2N_e}\,\partial_x^2}_{\text{drift}} .
+\]
+\end{board}
 
 \paragraph{Derivation of Eq.~4 (first-step analysis).}
 Condition on what happens in $[t,t+dt]$:
@@ -43,12 +70,20 @@ Keeping terms of order $dt$ gives
 \end{equation*}
 \emph{Reading the terms as credit accounting:}
 \begin{itemize}
-  \item Gain: type-$g$ individuals mutate into $g'$ at flux $x_g\mu_{gg'}$. Their offspring carry the per-capita value $v_{g'}$, credited to the type-$g$ ancestor.
+  \item Gain: type-$g$ individuals mutate into $g'$ at flux $x_g\mu_{gg'}$. The mutants, now of type $g'$, carry the per-capita value $v_{g'}$, credited to their type-$g$ ancestor.
   \item Loss: individuals arriving in $g$ from $g'$ count in $w_g(t+dt)$, but their ancestor at $t$ was of type $g'$.
   \item $L_xw_g$: the composition itself changes, and $w$ is re-evaluated at the new $x$.
 \end{itemize}
 Convention: $\mu_{gg}=0$. A diagonal term would cancel between gain and loss anyway.
 Eq.~4 is \emph{linear} in $w$. The nonlinearity of Eqs.~5--6 comes only from the change of variables $\Psi=\log(w/x)$.
+
+\begin{board}
+Ancestors of $g$ at $t$ $=$ parents of: (a) non-mutant $g$'s at $t+dt$, (b) mutants $g\to g'$ during $dt$.
+\begin{equation*}
+-\partial_t w_g = \sum_{g'}\Big(\underbrace{x_g\mu_{gg'}\frac{w_{g'}}{x_{g'}}}_{\text{gain: } g\to g'} - \underbrace{x_{g'}\mu_{g'g}\frac{w_g}{x_g}}_{\text{loss: } g'\to g}\Big) + \underbrace{L_x w_g}_{x \text{ moves}}. \tag{Eq.~4}
+\end{equation*}
+Linear in $w$. Births and deaths enter only through $L_x$.
+\end{board}
 
 \paragraph{Eq.~4 in per-capita form: reproductive value as a Feynman--Kac average.}
 Substitute $w_g = x_g v_g$ into Eq.~4 and divide by $x_g$. The loss term cancels against the mutational part of $L_x x_g$. The selection part of $L_x x_g$ leaves $(f_g-\bar f)v_g$, with $\bar f=\sum_h x_hf_h$. The drift part of $L_x(x_gv_g)$ leaves a cross term. The result is
@@ -70,6 +105,15 @@ Reading:
   \item Taking $\log$ of this equation gives Eq.~6 exactly. The $\frac{1}{N_e}(\partial_g\Psi_g-\sum_h x_h\partial_h\Psi_g)$ term in Eq.~6 is this extra drift. The quadratic term is the Itô correction from $e^{-\Psi}L^{\rm drift}e^{\Psi}$.
   \item If $X$ is frozen and the $1/N_e$ term is dropped, this is the path integral of Eq.~A15, $z_g=e^{\psi_g}$. Eqs.~10--11 are the approximations that make this decoupling consistent.
 \end{itemize}
+
+\begin{board}
+With $w_g=x_gv_g$:
+\[
+v_g(x,t) = \E\Big[\exp\Big(\int_t^T \big(f_{G(s)}-\bar f(X(s))\big)\,ds\Big)\Big], \qquad G(t)=g,\ X(t)=x,
+\]
+$G$: mutates at the bare rates $\mu$. \quad $X$: Kimura $+$ drift $\tfrac{1}{N_e}(e_G-X)$ toward the lineage's type.\\
+Reproductive value $=$ expected $e^{\text{excess fitness}}$ along the lineage. $\log$ of this gives Eq.~6.
+\end{board}
 
 \paragraph{Why only mutations move a lineage.}
 \begin{center}
@@ -94,5 +138,17 @@ Mutation therefore appears twice in Eq.~4. It appears in the transport term, whe
   \item \emph{$\mu=0$:} the lineage never changes type, so $w_g(x,t)=\E[x_g(T)\mid x(t)=x]$ and $-\partial_tw_g = L_xw_g$. Then $\Psi_g = \log\E[x_g(T)\mid x]/x_g$ is the expected fold-growth of $g$. As $T-t\to\infty$, $w_2\to u(x) = (1-e^{-\sigma x})/(1-e^{-\sigma})$, Kimura's fixation probability, which solves $L_xu=0$.
 \end{itemize}
 
+\begin{board}
+Checks: \quad $\sum_g w_g=1$. \qquad Neutral: $w_g=x_g$, $\Psi=0$.\\
+$\mu=0$: $w_g=\E[x_g(T)\mid x]$; \ $T-t\to\infty$: $w_2\to u(x)=\dfrac{1-e^{-\sigma x}}{1-e^{-\sigma}}$ (Kimura fixation).
+\end{board}
+
 \paragraph{Why this is hard, and what comes next.}
 $w_g$ is a function of the whole $k$-dimensional composition $x$, so Eq.~4 is a PDE on the simplex. That is the curse of dimensionality. Only differences $\Psi_{g'}-\Psi_g$ enter the lineage mutation rates (Eq.~8). The ansatz $\Psi_g(x)\approx\psi_g-\phi(x)$ moves all $x$-dependence into a shared normalisation and leaves an ODE for $\psi$ (Eq.~11).
+
+\begin{board}
+Eq.~4 is a PDE on the simplex in $k$ dimensions. Ansatz $\Psi_g(x)\approx\psi_g-\phi(x)$, \ $\phi=\log\sum_g x_ge^{\psi_g}$:
+\[
+-\partial_t\psi_g = \sum_{g'}\mu_{gg'}\big(e^{\psi_{g'}-\psi_g}-1\big) + f_g - \frac{1}{N_e}\psi_g \qquad \text{(Eq.~11, an ODE)}.
+\]
+\end{board}
