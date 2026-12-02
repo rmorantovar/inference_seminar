@@ -12,5 +12,13 @@
   ],
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.view.pdf.viewer": "tab",
+  "latex-workshop.view.pdf.tab.editorGroup": "right",
+  "[latex]": {
+    "editor.wordWrap": "on",
+    "editor.wrappingIndent": "same"
+  },
+  "[bibtex]": {
+    "editor.wordWrap": "on"
+  },
   "latex-workshop.latex.autoClean.run": "never"
 }
