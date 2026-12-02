@@ -1,0 +1,71 @@
+% eq4.tex: generated alongside session_4 notebook. Edit here (my_repository), not in Overleaf.
+%==========================================================
+\section{The ancestral distribution and Eq.~4}
+%==========================================================
+
+\paragraph{Definitions.}
+Sample one individual uniformly at time $T$. For $t<T$ and population composition $x(t)=x$,
+\[
+w_g(x,t) = P(\text{ancestor at } t \text{ has genotype } g \mid x(t)=x).
+\]
+Equivalently, $w_g$ is the expected fraction of the time-$T$ population descending from the type-$g$ individuals alive at $t$.
+The per-capita version $v_g = w_g/x_g = e^{\Psi_g}$ is the reproductive value of a type-$g$ individual, and $\Psi_g = \log(w_g/x_g)$ is the fitness potential (Eq.~1).
+Boundary condition: $w_g(x,T)=x_g$, i.e.\ $\Psi_g(x,T)=0$.
+
+\paragraph{The Kimura operator.}
+$L_x$ is the backward generator of the Wright--Fisher diffusion, $\E[F(x(t+dt))\mid x(t)=x] = F(x) + dt\,L_xF(x)$:
+\[
+L_x = \underbrace{\sum_{h,h'}\big(x_{h'}\mu_{h'h} - x_h\mu_{hh'}\big)\partial_h}_{L^{\rm mut}}
++ \underbrace{\sum_h x_h\Big(f_h - \sum_{h'}x_{h'}f_{h'}\Big)\partial_h}_{L^{\rm sel}}
++ \underbrace{\frac{1}{2N_e}\sum_{h,h'}x_h(\delta_{hh'}-x_{h'})\,\partial_h\partial_{h'}}_{L^{\rm drift}} .
+\]
+For two alleles ($x=x_2$):
+$L_x = [\mu_{12}(1-x)-\mu_{21}x]\partial_x + (f_2-f_1)\,x(1-x)\,\partial_x + \frac{x(1-x)}{2N_e}\partial_x^2$.
+
+\emph{Possible typos in App.~B} (check against the typeset PDF): $L^{\rm sel}$ is printed without the factor $x_h$, which replicator dynamics requires. The right-hand side of Eq.~B2 ends in $L^{\rm mut}\Psi_g$, which should be $L^{\rm sel}\Psi_g$.
+
+\paragraph{Derivation of Eq.~4 (first-step analysis).}
+Condition on what happens in $[t,t+dt]$:
+\begin{enumerate}
+  \item The composition moves, $x\to x'$, randomly, through selection, drift and mutation. Averaging over this move gives $L_x$. This is the only place births and deaths enter.
+  \item Some individuals at $t+dt$ have a parent of a different type, namely those that mutated during $dt$. Among type-$h$ individuals at $t+dt$, a fraction $\mu_{gh}\,x_g/x_h\,dt$ came from $g$ ($g\neq h$). The rest have a parent of their own type (births are clonal).
+\end{enumerate}
+Each individual at $t+dt$ has one parent at $t$, so the descendant shares add up:
+\[
+w_g(x,t) = \E_{x'}\Big[w_g(x',t+dt)\Big(1-\sum_{g'}\mu_{g'g}\tfrac{x_{g'}}{x_g}dt\Big) + \sum_h \mu_{gh}\tfrac{x_g}{x_h}\,w_h(x',t+dt)\,dt\Big].
+\]
+Keeping terms of order $dt$ gives
+\begin{equation*}
+-\partial_t w_g = \sum_{g'}\Big(\underbrace{x_g\mu_{gg'}\tfrac{w_{g'}}{x_{g'}}}_{\text{gain}} - \underbrace{x_{g'}\mu_{g'g}\tfrac{w_g}{x_g}}_{\text{loss}}\Big) + L_x w_g. \tag{Eq.~4}
+\end{equation*}
+\emph{Reading the terms as credit accounting:}
+\begin{itemize}
+  \item Gain: type-$g$ individuals mutate into $g'$ at flux $x_g\mu_{gg'}$. Their offspring carry the per-capita value $v_{g'}$, credited to the type-$g$ ancestor.
+  \item Loss: individuals arriving in $g$ from $g'$ count in $w_g(t+dt)$, but their ancestor at $t$ was of type $g'$.
+  \item $L_xw_g$: the composition itself changes, and $w$ is re-evaluated at the new $x$.
+\end{itemize}
+
+\paragraph{Why only mutations move a lineage.}
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Event (forward) & On the backward lineage & Genotype changes? \\
+\midrule
+Birth ($g\to g,g$) & jump from child to parent & no \\
+Death & never on a surviving lineage & --- \\
+Coalescence & two lineages merge & no \\
+Mutation $g'\to g$ & label jumps $g\to g'$ & yes \\
+\bottomrule
+\end{tabular}
+\end{center}
+The backward jump rate is the Bayes ratio of the mutational flux into $g$ to the abundance of $g$ (Eq.~3): $\mu^{\rm rev}_{gg'}(x) = \mu_{g'g}x_{g'}/x_g$.
+Mutation therefore appears twice in Eq.~4. It appears in the transport term, where a lineage changes label, and in $L^{\rm mut}$, where the frequencies change.
+
+\paragraph{Checks.}
+\begin{itemize}
+  \item \emph{Neutral, $\mu>0$:} $w_g=x_g$ solves Eq.~4. The transport term gives $\sum_{g'}(x_g\mu_{gg'}-x_{g'}\mu_{g'g})$, and $L_xx_g = L^{\rm mut}x_g$ gives the negative of that. So $\Psi=0$: without selection, ancestors are a random draw from the population.
+  \item \emph{$\mu=0$:} the lineage never changes type, so $w_g(x,t)=\E[x_g(T)\mid x(t)=x]$ and $-\partial_tw_g = L_xw_g$. Then $\Psi_g = \log\E[x_g(T)\mid x]/x_g$ is the expected fold-growth of $g$. As $T-t\to\infty$, $w_2\to u(x) = (1-e^{-\sigma x})/(1-e^{-\sigma})$, Kimura's fixation probability, which solves $L_xu=0$.
+\end{itemize}
+
+\paragraph{Why this is hard, and what comes next.}
+$w_g$ is a function of the whole $k$-dimensional composition $x$, so Eq.~4 is a PDE on the simplex. That is the curse of dimensionality. Only differences $\Psi_{g'}-\Psi_g$ enter the lineage mutation rates (Eq.~8). The ansatz $\Psi_g(x)\approx\psi_g-\phi(x)$ moves all $x$-dependence into a shared normalisation and leaves an ODE for $\psi$ (Eq.~11).

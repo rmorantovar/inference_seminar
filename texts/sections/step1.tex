@@ -1,0 +1,39 @@
+% step1.tex: generated alongside session_4 notebook. Edit here (my_repository), not in Overleaf.
+%==========================================================
+\section{The fitness-potential ODE (Step 1)}
+%==========================================================
+In the weak-selection limit, integrated backward from $\psi_g(T)=0$:
+\begin{equation*}
+-\partial_t\psi_g = \sum_{g'}\mu_{gg'}\big(e^{\psi_{g'}-\psi_g}-1\big) + f_g(t) - \frac{1}{N_e}\psi_g, \tag{Eq.~11}
+\end{equation*}
+\begin{equation*}
+\mu^\psi_{gg'} = \mu_{gg'}e^{\psi_{g'}-\psi_g} - \delta_{gg'}\sum_h\mu_{gh}e^{\psi_h-\psi_g}. \tag{Eq.~12}
+\end{equation*}
+Eq.~11 is a Hamilton--Jacobi--Bellman equation in which $f$ is the reward, $\mu$ the uncontrolled dynamics and $1/N_e$ the discount rate.
+Eq.~12 is the optimal policy, i.e.\ the mutation operator seen along surviving lineages. Only differences of $\psi$ enter it (gauge freedom, App.~C).
+
+\paragraph{Stationary biallelic potential.}
+With $\mu_{12}=\mu_{21}=\mu$, $f_1=0$, $f_2=f$, set $\partial_t\psi=0$ in Eq.~11 and subtract the two equations: $2\mu\sinh\Delta\psi = f-\Delta\psi/N_e$. This gives
+\begin{equation*}
+\Delta\psi = \operatorname{arcsinh}\!\Big(\frac{\sigma}{2\theta}-\frac{\Delta\psi}{\theta}\Big),\qquad \Delta\psi=\psi_2-\psi_1. \tag{Eq.~13}
+\end{equation*}
+The left side increases and the right side decreases in $\Delta\psi$, so the root is unique and lies in $[0,\sigma/2]$.
+
+\paragraph{Regimes (Eq.~14).}
+\[
+\Delta\psi\approx
+\begin{cases}
+\sigma/2 & \text{nearly neutral } (\sigma<1,\ \theta<1)\\
+\log(\sigma/\theta) & \text{purifying } (\sigma/\theta>1,\ \sigma>1)\\
+\sigma/(2\theta) & \text{mutation-mixed } (\sigma/\theta<1,\ \theta>1)
+\end{cases}
+\]
+
+\paragraph{Notes for the seminar.}
+\begin{itemize}
+  \item Integrating Eq.~11 backward relaxes to the root of Eq.~13 on a timescale of about $N_e$ (checked numerically to $10^{-8}$). The discount $1/N_e$ is what makes the stationary state exist.
+  \item $0\le\Delta\psi\le\sigma/2$. As $\theta\to0$, $\Delta\psi\to\sigma/2$, so $\mu^\psi_{21}/\mu^\psi_{12}=e^{-\sigma}$. This is the Kimura ratio (Eq.~17), and it holds for any $\sigma$.
+  \item Linearising the arcsinh gives $\Delta\psi\approx\sigma/[2(1+\theta)]$. This interpolates between the nearly-neutral and mutation-mixed regimes.
+  \item The value $\log(\sigma/\theta)$ is reached only when it is smaller than $\sigma/2$. Example: $\theta=0.01$, $\sigma=10$ gives $\Delta\psi\approx4.53$, while $\log(\sigma/\theta)\approx6.9$. So the conditions in Eq.~14 are a rough guide, not sharp boundaries.
+  \item On the slice $\sigma/\theta=10$ the crossover from nearly neutral to purifying happens at $\theta\approx0.5$. The mutation-mixed regime needs $\sigma/\theta<1$ and does not occur on this slice.
+\end{itemize}
