@@ -1,6 +1,6 @@
 % eq4.tex: generated alongside session_4 notebook. Edit here (my_repository), not in Overleaf.
 %==========================================================
-\section{The ancestral distribution and Eq.~4}
+\subsection{The ancestral distribution and Eq.~4}
 %==========================================================
 
 \paragraph{Definitions.}
@@ -11,6 +11,7 @@ w_g(x,t) = P(\text{ancestor at } t \text{ has genotype } g \mid x(t)=x).
 Equivalently, $w_g$ is the expected fraction of the time-$T$ population descending from the type-$g$ individuals alive at $t$.
 The per-capita version $v_g = w_g/x_g = e^{\Psi_g}$ is the reproductive value of a type-$g$ individual, and $\Psi_g = \log(w_g/x_g)$ is the fitness potential (Eq.~1).
 Boundary condition: $w_g(x,T)=x_g$, i.e.\ $\Psi_g(x,T)=0$.
+Scaled parameters, used from here on: $\sigma = 2N_e f$ and $\theta = 2N_e\mu$, with time measured in units of $N_e$ where stated.
 
 \paragraph{The Kimura operator.}
 $L_x$ is the backward generator of the Wright--Fisher diffusion, $\E[F(x(t+dt))\mid x(t)=x] = F(x) + dt\,L_xF(x)$:
