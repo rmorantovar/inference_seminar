@@ -1,38 +1,61 @@
 % !TEX root = ../../manuscript.tex
 % part1.tex: seminar part 1 (5 min). Edit here (this repo), not in Overleaf.
 %==========================================================
-\subsection{Part 1: The question, and a teaser}
+\subsection{Part 1: The question}
 %==========================================================
+% Concepts only: no psi, no tilted rates yet. Notation is introduced in part 2,
+% the likelihood in part 3, and the formulas for the bias in part 4.
+
+\paragraph{Trees as data.}
+We sequence genomes sampled from an evolving population, for example a virus during an epidemic, and record when each sample was taken.
+From the sequences we reconstruct a dated phylogenetic tree.
+Each tip is a sample. Each internal node is a common ancestor of the samples below it.
+Following the tree from a tip towards the root means following one \emph{ancestral lineage} back in time.
+Each tip also carries a genotype label, such as the variant it belongs to.
+\todo{Maybe it can be confusion that here we suggest that tips can have different times, while in the formalism we assume a single final sampling time at $t=T$.}
 
 \paragraph{The question.}
-We have a phylogenetic tree of sampled sequences (e.g.\ viral genomes), with sampling dates and a genotype label on each tip.
-We want to infer the selection coefficients $f_g$ of the genotypes, possibly varying in time.
+Can we read natural selection off such a tree?
+The intuition is simple: a fitter genotype leaves more descendants, so the clades that carry it branch more often and look bushier.
+The goal is to turn this intuition into an inference of the fitness $f_g$ of each genotype $g$.
+The fitness may change in time, for example with the seasons or with host immunity.
 
-\paragraph{Why it is not straightforward.}
-In a population of fixed size, success is relative. A genotype grows at rate $f_g-\bar f(x)$, where $\bar f(x)=\sum_h x_hf_h$ depends on the frequencies of \emph{all} genotypes.
-The tree shows only a few lineages; the population state $x(t)$ is hidden.
-The exact likelihood therefore integrates over all histories $x(t)$. That is a path integral in $k$ dimensions, intractable in practice (part~3).
+\paragraph{Why it is hard.}
+Two facts get in the way.
+\begin{itemize}
+  \item \emph{Selection is relative.} The population cannot grow without bound \highlight{(hosts and resources are limited)}. A genotype therefore expands only if it is fitter than the current population average. Its growth rate depends on which other genotypes are present, and how common they are, at that moment.
+  \item \emph{The population is hidden.} The tree contains a tiny sample of individuals. The composition of the full population through time is never observed. \todo{Here we can also work with the case in which we sample at time $t=T$ all the population. The problem is that in the reconstructed tree, only a fraction of lineages are presente. So we don't have access to the full history of $\textbf{x}(t)$. Am I right?}
+\end{itemize}
+Together, these mean the probability of the observed tree depends on a population history we do not see. An exact likelihood must average over all possible histories. Part~3 shows why this is intractable in practice.
 
 \paragraph{The standard workaround.}
-Birth--death skyline models (e.g.\ BEAST~2) treat lineages as independent, each with its own piecewise-constant growth rate.
-This avoids the integral, but ignores the zero-sum constraint that couples lineages through $\bar f(x)$. It needs many free parameters to describe what a few selection coefficients generate.
+Phylodynamic birth--death models (e.g.\ the skyline models in BEAST~2) treat each lineage as branching independently, with its own rate per genotype and time interval.
+This avoids the hidden population, but it drops the coupling between lineages: one genotype can only gain ground at the expense of the others.
+Selection then appears only through rates fitted separately, not through a few fitness values acting on a shared population.
 
-\paragraph{The teaser: lineages that ``anticipate''.}
-Trace a surviving lineage backward from the sample. Along it, mutations do not occur at the natural rates $\mu_{gg'}$ but at tilted rates (Eq.~8, weak selection):
-\[
-\mu^{\rm lineage}_{gg'} = \mu_{gg'}\,e^{\psi_{g'}-\psi_g}.
-\]
-$\psi_g$ is the log reproductive value of $g$. It depends on the \emph{future} fitness landscape, between $t$ and the sampling time $T$.
-Example: genotype~2 will be favoured during a future pulse (or season). Then $\psi_2>\psi_1$ already \emph{before} the pulse, and surviving lineages switch $1\to2$ faster than $\mu_{12}$, as if they knew the pulse was coming.
-There is no foresight: the lineages that happened to mutate early are the ones whose descendants we sample. This is conditioning on survival.
-LaMont's result: these tilted rates are exactly the policy of an \emph{optimal agent} that maximises future fitness at a KL cost for deviating from $\mu$ (part~4).
+\paragraph{A key observation: sampled lineages are not typical lineages.}
+Every lineage in the tree has, by construction, left descendants at the sampling time. Most lineages in the population did not.
+The tree therefore shows a biased subset of the population's history: a survivorship bias.
+A useful way to quantify it is the \emph{reproductive value} of an individual: the expected number of descendants it will leave at the sampling time.
+It depends on its genotype and on the selection that genotype will meet \emph{between now and the sampling time}.
+Lineages enter the tree in proportion to their reproductive value. \todo{Maybe here is a good point to introduce $w_g$ and its difference with $x_g$?}
+
+\paragraph{The consequence: lineages that seem to ``anticipate''.}
+This bias also changes the mutations we see along lineages.
+Suppose genotype~2 will be strongly favoured during a future season.
+An ancestor that mutated from genotype~1 to genotype~2 shortly \emph{before} that season had a high reproductive value, and its descendants are over-represented in the sample.
+Looking back along sampled lineages, mutations $1\to2$ therefore appear more often than the mutation rate alone would predict, and they appear early, as if the lineages knew the season was coming.
+There is no foresight. We only see the lineages that happened to be in the right genotype at the right time.
+
+\paragraph{Where we are heading.}
+LaMont~\cite{LaMont2026} computes this bias explicitly (for weak selection).
+The result has the same mathematical form as an optimal-control problem: sampled lineages behave like an agent that chooses its own mutation rates to collect future fitness, while paying a cost for deviating from the true mutation rates.
+This gives a tractable likelihood for the tree.
+Part~2 sets up the model, part~3 explains why the exact likelihood is hard, and part~4 derives the bias and the control picture.
 
 \begin{board}
-\textbf{Data:} a dated tree, genotypes at the tips. \quad \textbf{Want:} selection $f_g(t)$.\\
-\textbf{Problem:} growth $= f_g-\bar f(x)$, and $x(t)$ is hidden $\Rightarrow$ integrate over population histories.\\
-\textbf{Teaser:} along surviving lineages
-\[
-\mu_{gg'} \;\longrightarrow\; \mu_{gg'}\,e^{\psi_{g'}-\psi_g},
-\]
-$\psi$ $=$ log reproductive value, set by \emph{future} selection $\Rightarrow$ lineages ``anticipate''.
+\textbf{Data:} a dated tree, with a genotype at each tip. \quad \textbf{Want:} the fitness $f_g$ of each genotype, possibly varying in time.\\[2pt]
+\textbf{Hard because:} selection is relative (it depends on the competitors), and the population is hidden $\Rightarrow$ average over unseen histories.\\[2pt]
+\textbf{Key idea:} the tree only contains lineages that \emph{survived} to the sampling time $\Rightarrow$ they are weighted by their reproductive value, which depends on \emph{future} selection.\\[2pt]
+\textbf{Consequence:} sampled lineages seem to mutate ``in anticipation'' of future selection, like an agent optimising its future fitness.
 \end{board}
