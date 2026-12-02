@@ -17,7 +17,13 @@ Boundary condition: $w_g(x,T)=x_g$, i.e.\ $\Psi_g(x,T)=0$.
 $x_g$ is the probability that an individual sampled at $t$ has type $g$, so every individual counts $1/N$.
 $w_g$ is the probability that the \emph{ancestor} of an individual sampled at $T$ has type $g$. Each individual at $t$ counts by its expected share of the time-$T$ population, and individuals whose line dies out count zero.
 So $w$ is $x$ reweighted by reproductive success over $[t,T]$, and $v_g=w_g/x_g$ is the reweighting factor. Unlike $x$, $w$ depends on the future: on $T-t$, $f$, $\mu$, $N_e$ and the whole composition.
-Example (two alleles, $\mu=0$, $T-t\to\infty$, $\sigma=10$): a mutant at $x_2=0.1$ has $w_2=(1-e^{-1})/(1-e^{-10})\approx0.63$. It makes up 10\% of the population but accounts for about 63\% of the ancestry.
+\emph{Example.} Two alleles: wild type $1$ and a beneficial mutant $2$, with $\sigma=2N_e(f_2-f_1)=10$, no mutation ($\mu=0$), and $T$ far in the future ($T-t\to\infty$). At time $t$ the mutant is at $x_2=0.1$.
+\begin{itemize}
+  \item With $\mu=0$ and $T$ far away, the population at $T$ is fixed for one allele. With probability $u(x_2)$ (Kimura's fixation probability) the mutant fixes, and every individual at $T$ descends from a mutant alive at $t$. Otherwise the mutant is lost, and no individual at $T$ does. So $w_2 = u(x_2)$.
+  \item Numbers: $w_2 = u(0.1) = \dfrac{1-e^{-\sigma x_2}}{1-e^{-\sigma}} = \dfrac{1-e^{-1}}{1-e^{-10}} \approx 0.63$, and $w_1 = 1-w_2\approx0.37$.
+  \item Mutants are 10\% of the population at $t$ ($x_2=0.1$) but account for 63\% of the ancestry ($w_2=0.63$). Per individual: $v_2 = 0.63/0.1\approx6.3$ and $v_1 = 0.37/0.9\approx0.41$. A mutant leaves about 15 times as many descendants as a wild type, in expectation. In terms of the fitness potential: $\Psi_2\approx1.84$ and $\Psi_1\approx-0.89$.
+  \item Neutral contrast ($\sigma\to0$): $u(x_2)\to x_2$, so $w_2=x_2=0.1$ and $v_1=v_2=1$.
+\end{itemize}
 $w=x$ exactly when all individuals have equal \emph{expected} descendant shares (neutrality). Drift makes realised shares unequal but not their expectations.
 
 \emph{Key assumption (exchangeability).} The population state is fully described by $x$, so all type-$g$ individuals alive at $t$ are interchangeable. Each therefore has the same expected descendant share, $v_g(x,t)/N$, and $w_g = x_g v_g$. Everything below uses this. It fails if there is hidden structure, e.g.\ fitness variation within a genotype class or spatial structure.
