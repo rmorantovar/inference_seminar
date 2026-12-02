@@ -1,0 +1,37 @@
+% part1.tex: seminar part 1 (5 min). Edit here (my_repository), not in Overleaf.
+%==========================================================
+\subsection{Part 1: The question, and a teaser}
+%==========================================================
+
+\paragraph{The question.}
+We have a phylogenetic tree of sampled sequences (e.g.\ viral genomes), with sampling dates and a genotype label on each tip.
+We want to infer the selection coefficients $f_g$ of the genotypes, possibly varying in time.
+
+\paragraph{Why it is not straightforward.}
+In a population of fixed size, success is relative. A genotype grows at rate $f_g-\bar f(x)$, where $\bar f(x)=\sum_h x_hf_h$ depends on the frequencies of \emph{all} genotypes.
+The tree shows only a few lineages; the population state $x(t)$ is hidden.
+The exact likelihood therefore integrates over all histories $x(t)$. That is a path integral in $k$ dimensions, intractable in practice (part~3).
+
+\paragraph{The standard workaround.}
+Birth--death skyline models (e.g.\ BEAST~2) treat lineages as independent, each with its own piecewise-constant growth rate.
+This avoids the integral, but ignores the zero-sum constraint that couples lineages through $\bar f(x)$. It needs many free parameters to describe what a few selection coefficients generate.
+
+\paragraph{The teaser: lineages that ``anticipate''.}
+Trace a surviving lineage backward from the sample. Along it, mutations do not occur at the natural rates $\mu_{gg'}$ but at tilted rates (Eq.~8, weak selection):
+\[
+\mu^{\rm lineage}_{gg'} = \mu_{gg'}\,e^{\psi_{g'}-\psi_g}.
+\]
+$\psi_g$ is the log reproductive value of $g$. It depends on the \emph{future} fitness landscape, between $t$ and the sampling time $T$.
+Example: genotype~2 will be favoured during a future pulse (or season). Then $\psi_2>\psi_1$ already \emph{before} the pulse, and surviving lineages switch $1\to2$ faster than $\mu_{12}$, as if they knew the pulse was coming.
+There is no foresight: the lineages that happened to mutate early are the ones whose descendants we sample. This is conditioning on survival.
+LaMont's result: these tilted rates are exactly the policy of an \emph{optimal agent} that maximises future fitness at a KL cost for deviating from $\mu$ (part~4).
+
+\begin{board}
+\textbf{Data:} a dated tree, genotypes at the tips. \quad \textbf{Want:} selection $f_g(t)$.\\
+\textbf{Problem:} growth $= f_g-\bar f(x)$, and $x(t)$ is hidden $\Rightarrow$ integrate over population histories.\\
+\textbf{Teaser:} along surviving lineages
+\[
+\mu_{gg'} \;\longrightarrow\; \mu_{gg'}\,e^{\psi_{g'}-\psi_g},
+\]
+$\psi$ $=$ log reproductive value, set by \emph{future} selection $\Rightarrow$ lineages ``anticipate''.
+\end{board}
