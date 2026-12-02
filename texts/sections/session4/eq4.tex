@@ -11,6 +11,8 @@ w_g(x,t) = P(\text{ancestor at } t \text{ has genotype } g \mid x(t)=x).
 Equivalently, $w_g$ is the expected fraction of the time-$T$ population descending from the type-$g$ individuals alive at $t$.
 The per-capita version $v_g = w_g/x_g = e^{\Psi_g}$ is the reproductive value of a type-$g$ individual, and $\Psi_g = \log(w_g/x_g)$ is the fitness potential (Eq.~1).
 Boundary condition: $w_g(x,T)=x_g$, i.e.\ $\Psi_g(x,T)=0$.
+
+\emph{Key assumption (exchangeability).} The population state is fully described by $x$, so all type-$g$ individuals alive at $t$ are interchangeable. Each therefore has the same expected descendant share, $v_g(x,t)/N$, and $w_g = x_g v_g$. Everything below uses this. It fails if there is hidden structure, e.g.\ fitness variation within a genotype class or spatial structure.
 Scaled parameters, used from here on: $\sigma = 2N_e f$ and $\theta = 2N_e\mu$, with time measured in units of $N_e$ where stated.
 
 \paragraph{The Kimura operator.}
@@ -45,6 +47,29 @@ Keeping terms of order $dt$ gives
   \item Loss: individuals arriving in $g$ from $g'$ count in $w_g(t+dt)$, but their ancestor at $t$ was of type $g'$.
   \item $L_xw_g$: the composition itself changes, and $w$ is re-evaluated at the new $x$.
 \end{itemize}
+Convention: $\mu_{gg}=0$. A diagonal term would cancel between gain and loss anyway.
+Eq.~4 is \emph{linear} in $w$. The nonlinearity of Eqs.~5--6 comes only from the change of variables $\Psi=\log(w/x)$.
+
+\paragraph{Eq.~4 in per-capita form: reproductive value as a Feynman--Kac average.}
+Substitute $w_g = x_g v_g$ into Eq.~4 and divide by $x_g$. The loss term cancels against the mutational part of $L_x x_g$. The selection part of $L_x x_g$ leaves $(f_g-\bar f)v_g$, with $\bar f=\sum_h x_hf_h$. The drift part of $L_x(x_gv_g)$ leaves a cross term. The result is
+\begin{equation*}
+-\partial_t v_g = \underbrace{\sum_{g'}\mu_{gg'}\big(v_{g'}-v_g\big)}_{\text{forward mutation}}
++ \underbrace{(f_g-\bar f)\,v_g}_{\text{growth}}
++ \underbrace{L_x v_g + \frac{1}{N_e}\sum_h(\delta_{gh}-x_h)\,\partial_h v_g}_{\text{tilted composition dynamics}},
+\qquad v_g(x,T)=1 .
+\end{equation*}
+This is a backward Kolmogorov equation with a potential, so by Feynman--Kac
+\[
+v_g(x,t) = \E\Big[\exp\Big(\int_t^T \big(f_{G(s)}-\bar f(X(s))\big)\,ds\Big)\,\Big|\,G(t)=g,\;X(t)=x\Big].
+\]
+Here $G$ jumps between genotypes at the \emph{bare} forward rates $\mu_{gg'}$. $X$ follows the Kimura dynamics plus an extra drift $\frac{1}{N_e}(e_G - X)$ toward the lineage's own type.
+Reading:
+\begin{itemize}
+  \item The reproductive value of a type-$g$ individual is the expected exponential of its lineage's excess fitness, accumulated over $[t,T]$ along a path that mutates at the neutral rates. This is the many-to-one (spine) picture.
+  \item The extra drift: seen from a tracked lineage, its own type is over-represented. When the lineage reproduces, its type gains frequency. The term is of order $1/N_e$, so it vanishes in the infinite-population limit.
+  \item Taking $\log$ of this equation gives Eq.~6 exactly. The $\frac{1}{N_e}(\partial_g\Psi_g-\sum_h x_h\partial_h\Psi_g)$ term in Eq.~6 is this extra drift. The quadratic term is the Itô correction from $e^{-\Psi}L^{\rm drift}e^{\Psi}$.
+  \item If $X$ is frozen and the $1/N_e$ term is dropped, this is the path integral of Eq.~A15, $z_g=e^{\psi_g}$. Eqs.~10--11 are the approximations that make this decoupling consistent.
+\end{itemize}
 
 \paragraph{Why only mutations move a lineage.}
 \begin{center}
@@ -64,6 +89,7 @@ Mutation therefore appears twice in Eq.~4. It appears in the transport term, whe
 
 \paragraph{Checks.}
 \begin{itemize}
+  \item \emph{Probability is conserved:} summing the transport term over $g$ gives zero (swap $g\leftrightarrow g'$ in one of the two sums), and $L_x 1 = 0$. So $\sum_g w_g = 1$ at all $t$, as it must for a distribution over the ancestor's type.
   \item \emph{Neutral, $\mu>0$:} $w_g=x_g$ solves Eq.~4. The transport term gives $\sum_{g'}(x_g\mu_{gg'}-x_{g'}\mu_{g'g})$, and $L_xx_g = L^{\rm mut}x_g$ gives the negative of that. So $\Psi=0$: without selection, ancestors are a random draw from the population.
   \item \emph{$\mu=0$:} the lineage never changes type, so $w_g(x,t)=\E[x_g(T)\mid x(t)=x]$ and $-\partial_tw_g = L_xw_g$. Then $\Psi_g = \log\E[x_g(T)\mid x]/x_g$ is the expected fold-growth of $g$. As $T-t\to\infty$, $w_2\to u(x) = (1-e^{-\sigma x})/(1-e^{-\sigma})$, Kimura's fixation probability, which solves $L_xu=0$.
 \end{itemize}
