@@ -210,7 +210,93 @@
 
 Minimal numerical reproduction of C.~LaMont (2026), \emph{Optimal control and the dynamics of ancestral lineages}, Genetics 233(4), iyag122. Code: \texttt{session\_4\_selection\_phylogenies.ipynb}; author's code: \url{https://github.com/chelate/fitness_potential_paper}.
 
-\input{sections/session4/eq4}
+
+\subsection{The plan}
+\subsubsection{The core result}
+
+Surviving lineages move through genotype space exactly like an \emph{optimal agent}
+that chooses its own mutation rates to collect fitness, while paying a price for
+deviating from the natural mutation rates $\mu$.
+
+\subsubsection{The dictionary}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\raggedright\arraybackslash}p{7.2cm} >{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+\textbf{Evolution (ancestral lineage)} & \textbf{Optimal control (agent)} \\
+\midrule
+Genotype $g$ & State \\
+Fitness $f_g$ & Reward per unit time \\
+Natural mutation rates $\mu_{gg'}$ & Passive (uncontrolled) dynamics \\
+Apparent rates along lineages, $\mu_{gg'}\, e^{\psi_{g'}-\psi_g}$ & Optimal policy \\
+Cost of that tilt & KL divergence from the passive rates \\
+$\psi_g$ (log reproductive value) & Value function \\
+Eq.~(11) & Hamilton--Jacobi--Bellman (HJB) equation \\
+$1/N_e$ & Discount rate (coalescence horizon) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsubsection{The check: Eq.~(11) is an HJB equation}
+
+LaMont's equation for the fitness potential (weak-selection limit) reads
+\begin{equation}
+  -\partial_t \psi_g \;=\; \sum_{g'} \mu_{gg'}\left(e^{\psi_{g'}-\psi_g}-1\right) \;+\; f_g \;-\; \frac{1}{N_e}\,\psi_g .
+  \label{eq:lamont11}
+\end{equation}
+
+\paragraph{Control problem.}
+An agent in state $g$ chooses jump rates $q_{g'}$ to the other states. It collects reward $f_g$
+per unit time, discounts the future at rate $1/N_e$, and pays the KL rate cost of its rates
+relative to the passive rates $\mu_{gg'}$:
+\begin{equation}
+  \mathrm{KL}(q\,\|\,\mu) \;=\; \sum_{g'} \left[\, q_{g'} \log\frac{q_{g'}}{\mu_{gg'}} \;-\; q_{g'} \;+\; \mu_{gg'} \right].
+\end{equation}
+With value function $\psi_g$, the discounted HJB equation is
+\begin{equation}
+  -\partial_t \psi_g \;=\; f_g \;-\; \frac{1}{N_e}\,\psi_g \;+\; \max_{q}\left\{ \sum_{g'} q_{g'}\left(\psi_{g'}-\psi_g\right) \;-\; \mathrm{KL}(q\,\|\,\mu) \right\}.
+  \label{eq:hjb}
+\end{equation}
+
+\paragraph{The maximization.}
+Setting the derivative with respect to each $q_{g'}$ to zero,
+\begin{equation}
+  \left(\psi_{g'}-\psi_g\right) - \log\frac{q_{g'}}{\mu_{gg'}} = 0
+  \quad\Longrightarrow\quad
+  q^{*}_{g'} \;=\; \mu_{gg'}\, e^{\psi_{g'}-\psi_g},
+\end{equation}
+which is the apparent mutation rate along surviving lineages (the optimal policy).
+Substituting $q^{*}$ back, the maximum equals
+\begin{equation}
+  \max_{q}\{\cdots\} \;=\; \sum_{g'} \mu_{gg'}\left(e^{\psi_{g'}-\psi_g}-1\right).
+\end{equation}
+Inserting this into \eqref{eq:hjb} gives exactly \eqref{eq:lamont11}.
+
+\section*{Revised seminar outline (about 60 minutes)}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c >{\raggedright\arraybackslash}p{10.8cm} r}
+\toprule
+\textbf{\#} & \textbf{Part} & \textbf{Time} \\
+\midrule
+1 & The question: inferring selection from a tree; teaser on ``anticipating'' lineages & 5 min \\
+2 & Minimal model: types, mutation, fitness, finite $N_e$; evolution as a particle filter & 10 min \\
+3 & Why the likelihood is hard: a path integral over the hidden population & 5 min \\
+4 & \textbf{The core: one equation, two readings} & 25 min \\
+  & \quad (a) Evolution: condition on survival $\to$ Feynman--Kac $\to$ $\psi$ & \\
+  & \quad (b) Control: KL-control agent $\to$ HJB \hfill (board derivation) & \\
+  & \quad (c) Same equation $\to$ the dictionary & \\
+5 & Payoff: tractable likelihood; fitness pulse and seasons & 7 min \\
+6 & Limits (weak selection) and discussion & 3 min \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+
+%\input{sections/session4/eq4}
 % \input{sections/session4/step1}
 % \input{sections/session4/step1b}
 
