@@ -1,18 +1,207 @@
-\documentclass[11pt]{article}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,hyperref}
-\newcommand{\E}{\mathbb{E}}
+\documentclass[10pt, A4, onecolumn]{article}
+ 
+%------------------------------------------------------------------------------------------------------------------------------------------
+% ------------------------------------------------
+% BASIC ENCODING AND LANGUAGE SETTINGS
+% ------------------------------------------------
+\usepackage[utf8]{inputenc}        % Allow UTF-8 characters (default in modern LaTeX)
+\usepackage[english]{babel}        % English language and hyphenation
+\usepackage{csquotes}              % Smart quotation handling (works with babel)
+\usepackage{xpatch}                % Command patching utility
 
-\title{Notes on LaMont (2026), \emph{Optimal control and the dynamics of ancestral lineages}}
-\author{Session 4 --- companion to \texttt{session\_4\_selection\_phylogenies.ipynb}}
+% ------------------------------------------------
+% PAGE LAYOUT AND SPACING
+% ------------------------------------------------
+\usepackage[top=1in, bottom=1.2in, left=1in, right=1in]{geometry} % Page margins
+\usepackage{setspace}              % Line spacing control
+% \onehalfspacing                   % Uncomment if you want 1.5 line spacing
+\usepackage[switch]{lineno}
+\linenumbers
+% ------------------------------------------------
+% AUTHOR / TITLE BLOCK
+% ------------------------------------------------
+\usepackage{authblk}               % Author–affiliation formatting
+
+% ------------------------------------------------
+% MATHEMATICS
+% ------------------------------------------------
+\usepackage{amsfonts, amssymb, amsmath} % AMS math and symbols
+\usepackage{mathtools}             % Enhancements for amsmath (loads it automatically)
+\usepackage{xfrac}                 % Slanted fractions in text
+\usepackage{cancel}                % Cancel terms in equations
+% \usepackage{gensymb}               % Degree, ohm, etc.
+
+% Custom math operators
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\argmin}{argmin}
+
+% ------------------------------------------------
+% TABLES AND FLOATS
+% ------------------------------------------------
+\usepackage{array}                 % Advanced table column definitions
+\usepackage{float}                 % Improved float placement (e.g. [H])
+
+% ------------------------------------------------
+% GRAPHICS AND COLORS
+% ------------------------------------------------
+\usepackage[dvipsnames]{xcolor}    % Extended color palette
+\usepackage{graphicx}              % Include images
+\graphicspath{{figures/}}          % Folder for figures
+\usepackage{subcaption}            % Subfigures and subtables
+\usepackage{caption}               % Customize captions
+\captionsetup{
+  aboveskip=5pt,
+  labelfont={bf,footnotesize},
+  labelsep=period,
+  justification=justified,
+  textfont=footnotesize,
+  figurename=Fig.
+}
+
+% ------------------------------------------------
+% CROSS-REFERENCES AND LINKS
+% ------------------------------------------------
+\usepackage{nameref}               % Reference section names
+\usepackage{hyperref}              % Hyperlinks in references, TOC, etc.
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  citecolor=ForestGreen,
+  urlcolor=BrickRed,
+  pdfauthor={Your Name},
+  pdftitle={Document Title}
+}
+
+% ------------------------------------------------
+% OPTIONAL UTILITIES
+% ------------------------------------------------
+% \usepackage[switch]{lineno}       % Add line numbers (uncomment to enable)
+% \linenumbers
+\usepackage{changepage}            % Temporarily adjust margins (e.g., for wide figures)
+\usepackage{lastpage,fancyhdr}
+	\fancyhf{}
+%	\rfoot{\thepage/\pageref{LastPage}}
+	\cfoot{\thepage}
+%	\fancyheadoffset[LR]{1.00in}
+%	\fancyfootoffset[LR]{1.00in}
+%	\pagestyle{myheadings}
+	%\pagestyle{fancy}
+\usepackage{epstopdf}
+\usepackage{pifont}
+\usepackage{ulem}
+\usepackage[
+    left = \flqq{},% 
+    right = \frqq{},% 
+    leftsub = \flq{},% 
+    rightsub = \frq{} %
+]{dirtytalk}
+%------------------------------------------Bibliography------------------------------------------
+\usepackage[
+  backend=biber,        % recommended
+  style=numeric,        % or numeric-comp for [1–3] compression
+  sorting=none,
+  maxnames=2,
+  % maxbibnames=99        % print all names in the bibliography if you like
+]{biblatex}
+\DeclareFieldFormat[article]{journaltitle}{#1}
+% \addbibresource{references.bib}
+%	\addbibresource{mybib.bib}
+%\usepackage[numbers, sort&compress]{natbib}
+%\bibliographystyle{unsrt}
+
+%------------------------------------------------------------------------------------------------------------------------------------------
+\newcommand{\EQ}{\begin{equation}}
+\newcommand{\EE}{\end{equation}}
+\newcommand{\BEA}{\begin{eqnarray}}
+\newcommand{\EEA}{\end{eqnarray}}
+\newcommand{\on}{\text{on}}
+\newcommand{\off}{\text{off}}
+\newcommand{\mf}{\text{mf}}
+\newcommand{\act}{\text{act}}
+\newcommand{\rec}{\text{rec}}
+\newcommand{\step}{\text{step}}
+\newcommand{\ens}{\text{ens}}
+\newcommand{\peak}{\text{peak}}
+\newcommand{\tail}{\text{tail}}
+\newcommand{\largest}{\text{large}}
+\newcommand{\nonact}{\text{non-act}}
+\newcommand{\p}{p}
+\newcommand{\z}{z}
+\newcommand{\zbar}{\bar z}
+\newcommand{\Z}{{\cal Z}}
+\newcommand{\Zbar}{\bar {\cal Z}}
+\newcommand{\B}{{\cal B}}
+\newcommand{\T}{{\cal T}}
+\newcommand{\E}{{\cal E}}
+\newcommand{\I}{{\cal I}}
+\newcommand{\X}{{\cal X}}
+\newcommand{\Po}{{\cal P}}
+\newcommand{\K}{{\cal K}}
+\renewcommand{\a}{{\bf a}}
+\renewcommand{\b}{{\bf b}}
+\newcommand{\Ab}{{\bf Ab}}
+\renewcommand{\d}{{\rm d}}
+\newcommand{\eq}{{\rm eq}}
+\newcommand{\nint}{n}
+\newcommand{\ep}{\epsilon}
+\newcommand{\lam}{\lambda}
+\newcommand{\Lam}{\Lambda}
+\newcommand{\x}{{\bf r}}
+
+%Colors
+\newcommand{\Rcomment}[1]{{\noindent \color{blue} #1}}
+\newcommand{\Rtodo}[1]{{\noindent \color{red} #1}}
+\newcommand{\Rout}[1]{{\small \noindent \color{gray} #1}}
+\newcommand{\Rhighlight}[1]{{\noindent \color{olive} #1}}
+\newcommand{\Rdata}[1]{{\noindent \color{cyan} #1}}%
+\newcommand{\Rchange}[2]{\textcolor{purple}{\sout{#1}} \textcolor{teal}{#2}}
+\newcommand{\Rnew}[1]{\textcolor{teal}{#1}} 
+
+\newcommand\thickcline[1]{%
+	\noalign{\global\savedwidth\arrayrulewidth\global\arrayrulewidth 2pt}%
+	\cline{#1}%
+	\noalign{\vskip\arrayrulewidth}%
+	\noalign{\global\arrayrulewidth\savedwidth}%
+}
+\renewcommand{\epsilon}{\varepsilon}
+\newcommand\W[1]{q^{}_{\! #1}} % handy shortcut macro
+%------------------------------------------------------------------------------------------------------------------------------------------
+%Commands with unknown package
+\newlength\savedwidth
+\parskip 1ex
+\newcolumntype{+}{!{\vrule width 2pt}}
+%------------------------------------------------------------------------------------------------------------------------------------------
+\author[1]{{\normalsize Roberto Morán-Tovar}}
+\affil[1]{{\footnotesize Flatiron Institute}}
+%\affil[*]{{\footnotesize Corresponding author: mlaessig@uni-koeln.de}}
+\title{Inference Seminar}
 \date{}
+%\keywords{}\date{}
 
 \begin{document}
+
 \maketitle
+\setcounter{tocdepth}{1}
+\tableofcontents
 
-\noindent Paper: C.~LaMont, Genetics 233(4), iyag122 (2026). Author's code: \url{https://github.com/chelate/fitness_potential_paper}.
-Units: time in units of $N_e$; $\sigma = 2N_e f$, $\theta = 2N_e\mu$.
+\newpage
+%---------------------------------------------------------------------------------------------------------------------------
+\section{Session 1: }
+%---------------------------------------------------------------------------------------------------------------------------
 
+\newpage
+%---------------------------------------------------------------------------------------------------------------------------
+\section{Session 2: }
+%---------------------------------------------------------------------------------------------------------------------------
+
+\newpage
+%---------------------------------------------------------------------------------------------------------------------------
+\section{Session 3: }
+%---------------------------------------------------------------------------------------------------------------------------
+
+\newpage
+%---------------------------------------------------------------------------------------------------------------------------
+\section{Session 4: Inferences of selection from phylogenetic trees}
 
 \input{sections/eq4}
 \input{sections/step1}
