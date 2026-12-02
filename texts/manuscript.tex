@@ -109,7 +109,7 @@
   % maxbibnames=99        % print all names in the bibliography if you like
 ]{biblatex}
 \DeclareFieldFormat[article]{journaltitle}{#1}
-% \addbibresource{references.bib}
+\addbibresource{references.bib}
 %	\addbibresource{mybib.bib}
 %\usepackage[numbers, sort&compress]{natbib}
 %\bibliographystyle{unsrt}
@@ -208,7 +208,7 @@
 %---------------------------------------------------------------------------------------------------------------------------
 \section{Session 4: Inferences of selection from phylogenetic trees}
 
-Minimal numerical reproduction of C.~LaMont (2026), \emph{Optimal control and the dynamics of ancestral lineages}, Genetics 233(4), iyag122. Code: \texttt{session\_4\_selection\_phylogenies.ipynb}; author's code: \url{https://github.com/chelate/fitness_potential_paper}.
+Minimal numerical reproduction of C.~LaMont (2026), \emph{Optimal control and the dynamics of ancestral lineages}, Genetics 233(4), iyag122~\cite{LaMont2026}. Code: \texttt{session\_4\_selection\_phylogenies.ipynb}; author's code: \url{https://github.com/chelate/fitness_potential_paper}.
 
 
 \subsection{The plan}
@@ -300,5 +300,7 @@ Inserting this into \eqref{eq:hjb} gives exactly \eqref{eq:lamont11}.
 %\input{sections/session4/eq4}
 % \input{sections/session4/step1}
 % \input{sections/session4/step1b}
+
+\printbibliography
 
 \end{document}
