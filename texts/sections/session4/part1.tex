@@ -1,5 +1,6 @@
 % !TEX root = ../../manuscript.tex
-% part1.tex: seminar part 1 (5 min). Edit here (this repo), not in Overleaf.
+% part1.tex: seminar part 1. Edit here (this repo), not in Overleaf.
+% Figures: notebook section "Part 1 — Running example" -> texts/figures/session4/part1_*.pdf
 %==========================================================
 \subsection{Part 1: The question}
 %==========================================================
@@ -12,7 +13,8 @@ From the sequences we reconstruct a dated phylogenetic tree.
 Each tip is a sample. Each internal node is a common ancestor of the samples below it.
 Following the tree from a tip towards the root means following one \emph{ancestral lineage} back in time.
 Each tip also carries a genotype label, such as the variant it belongs to.
-\todo{Maybe it can be confusion that here we suggest that tips can have different times, while in the formalism we assume a single final sampling time at $t=T$.}
+To keep the concepts clean, until part~5 we assume that all samples are taken at a single time $T$.
+Real trees have tips at different dates; part~5 shows how the method handles them.
 
 \paragraph{The question.}
 Can we read natural selection off such a tree?
@@ -20,42 +22,102 @@ The intuition is simple: a fitter genotype leaves more descendants, so the clade
 The goal is to turn this intuition into an inference of the fitness $f_g$ of each genotype $g$.
 The fitness may change in time, for example with the seasons or with host immunity.
 
+%----------------------------------------------------------
+\paragraph{A running example: a fitness pulse.}
+We use one example throughout the session.
+A population has two genotypes, $1$ and $2$, and mutates between them at the same rate $\mu$ in both directions.
+Think of genotype~2 as a drug-resistant strain.
+It carries a cost: most of the time it grows slower than genotype~1.
+During a short drug course (the \emph{pulse}), it is instead strongly favoured.
+The pulse ends shortly before we sample at time $T$.
+Time is measured in units of $N_e$ generations, roughly the time back to the common ancestor of two random individuals.
+
+Figure~\ref{fig:p1-genealogy} shows one simulated population of $N=40$ individuals.
+Each thin line links an individual to its parent in the previous generation, coloured by genotype.
+Together, the thin lines are the \emph{full} history of the population.
+Here we sample \emph{the whole population} at $T$ and keep only its ancestors (bold lines).
+The bold lines are the tree we could reconstruct from the sequences.
+\begin{itemize}
+  \item Most of the history is missing from the tree. Almost every line ends before $T$: those individuals left no descendants at $T$, so no sequence records them.
+  \item The genotype~2 individuals alive before the pulse (thin orange) mostly die out, because of their cost.
+  \item One of them is different. A mutation $1\to2$ at $t\approx1.95$ (circle), shortly \emph{before} the pulse, starts the clade that takes over during the pulse. It is the ancestor of most of the population at $T$.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{session4/part1_genealogy}
+  \caption{Genealogy of one simulated population ($N=40$, Wright--Fisher) under the fitness pulse (grey band, $2.3\le t<2.7$).
+  Thin lines: every parent--offspring link, coloured by the offspring's genotype.
+  Bold lines: the ancestors of the whole population at the sampling time $T=3$, i.e.\ the reconstructed tree.
+  Circles: mutations on ancestral lineages.
+  Parameters: $\mu=0.4$ in each direction, $f_1=0$, and $f_2=-2$ outside the pulse and $+8$ during it (rates per $N_e$ generations).}
+  \label{fig:p1-genealogy}
+\end{figure}
+
+%----------------------------------------------------------
 \paragraph{Why it is hard.}
 Two facts get in the way.
 \begin{itemize}
   \item \emph{Selection is relative.} The population cannot grow without bound \highlight{(hosts and resources are limited)}. A genotype therefore expands only if it is fitter than the current population average. Its growth rate depends on which other genotypes are present, and how common they are, at that moment.
-  \item \emph{The population is hidden.} The tree contains a tiny sample of individuals. The composition of the full population through time is never observed. \todo{Here we can also work with the case in which we sample at time $t=T$ all the population. The problem is that in the reconstructed tree, only a fraction of lineages are presente. So we don't have access to the full history of $\textbf{x}(t)$. Am I right?}
+  \item \emph{The population is hidden.} This is true even with perfect data. In Fig.~\ref{fig:p1-genealogy} we sampled \emph{everyone} at $T$, so we know the composition of the population at $T$ exactly. Yet the tree contains only the ancestors of that population. The lineages that died out, which are most of the population at any earlier time, leave no trace. Even along the tree, genotypes are observed only at the tips. So the composition of the population at earlier times is not observed. In practice we sample a tiny fraction, and the problem only gets worse.
 \end{itemize}
-Together, these mean the probability of the observed tree depends on a population history we do not see. An exact likelihood must average over all possible histories. Part~3 shows why this is intractable in practice.
+Together, these mean that the probability of the observed tree depends on a population history we do not see. An exact likelihood must average over all possible histories. Part~3 shows why this is intractable in practice.
 
 \paragraph{The standard workaround.}
 Phylodynamic birth--death models (e.g.\ the skyline models in BEAST~2) treat each lineage as branching independently, with its own rate per genotype and time interval.
 This avoids the hidden population, but it drops the coupling between lineages: one genotype can only gain ground at the expense of the others.
 Selection then appears only through rates fitted separately, not through a few fitness values acting on a shared population.
 
-\paragraph{A key observation: sampled lineages are not typical lineages.}
+%----------------------------------------------------------
+\paragraph{A key observation: ancestors are not a typical sample of the population.}
 Every lineage in the tree has, by construction, left descendants at the sampling time. Most lineages in the population did not.
 The tree therefore shows a biased subset of the population's history: a survivorship bias.
-A useful way to quantify it is the \emph{reproductive value} of an individual: the expected number of descendants it will leave at the sampling time.
-It depends on its genotype and on the selection that genotype will meet \emph{between now and the sampling time}.
-Lineages enter the tree in proportion to their reproductive value. \todo{Maybe here is a good point to introduce $w_g$ and its difference with $x_g$?. Maybe use Fig.1 (or an adapted version) to ilustrate this?}
+Two frequencies make this precise. At each earlier time $t<T$, let
+\begin{itemize}
+  \item $x_g(t)$ be the fraction of the \emph{population} with genotype $g$ (thin and bold lines in Fig.~\ref{fig:p1-genealogy});
+  \item $w_g(t)$ be the fraction of the \emph{ancestors} of the time-$T$ population with genotype $g$ (bold lines only, each weighted by how many individuals at $T$ descend from it).
+\end{itemize}
+At the sampling time the two coincide, $w_g(T)=x_g(T)$. Before $T$ they differ.
+Their ratio $w_g/x_g$ is the \emph{reproductive value} of genotype $g$: how many descendants at $T$ a genotype-$g$ individual leaves, relative to an average individual.
+It depends on the selection that genotype will meet \emph{between $t$ and $T$}: on the future, not on the past.
 
+Figure~\ref{fig:p1-ancestors}a compares $x_2$ and $w_2$, averaged over 3000 simulated populations.
+\begin{itemize}
+  \item Long before the pulse, $w_2<x_2$ (at $t=1$: $0.12$ vs $0.19$). Genotype~2 pays its cost for a long time, so its lineages rarely reach $T$.
+  \item Approaching the pulse, $w_2$ rises while $x_2$ stays flat. At the start of the pulse ($t=2.3$), half of the ancestors carry genotype~2 ($w_2\approx0.49$), but only a fifth of the population does ($x_2\approx0.20$).
+  \item The ancestors switch to genotype~2 \emph{before} the population does. The population responds to selection only after it acts.
+\end{itemize}
+
+%----------------------------------------------------------
 \paragraph{The consequence: lineages that seem to ``anticipate''.}
-This bias also changes the mutations we see along lineages.
-Suppose genotype~2 will be strongly favoured during a future season.
-An ancestor that mutated from genotype~1 to genotype~2 shortly \emph{before} that season had a high reproductive value, and its descendants are over-represented in the sample.
-Looking back along sampled lineages, mutations $1\to2$ therefore appear more often than the mutation rate alone would predict, and they appear early, as if the lineages knew the season was coming.
-There is no foresight. We only see the lineages that happened to be in the right genotype at the right time.
+The same bias changes the mutations we see along ancestral lineages.
+Figure~\ref{fig:p1-ancestors}b follows one sampled lineage per population back in time. It counts how often the lineage switched $1\to2$ or $2\to1$, compared with the true mutation rate $\mu$.
+\begin{itemize}
+  \item Every individual mutates at rate $\mu$. If the lineage were a typical individual, both curves would sit at~$1$.
+  \item Just before and during the early pulse, switches $1\to2$ are about five times more frequent than $\mu$, and switches $2\to1$ about five times less frequent.
+  \item Long before the pulse the bias reverses (cost of genotype~2), and it fades towards~$1$ near $T$.
+\end{itemize}
+Seen backward from the sample, lineages seem to move into genotype~2 \emph{in time} for the pulse, as if they knew it was coming.
+There is no foresight. The ancestors are, by construction, the individuals that happened to be in the right genotype at the right time. This is the mutation at $t\approx1.95$ in Fig.~\ref{fig:p1-genealogy}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{session4/part1_ancestors}
+  \caption{Population vs ancestors, averaged over 3000 simulated populations ($N=100$; same parameters as Fig.~\ref{fig:p1-genealogy}).
+  (a) Fraction of genotype~2 in the population, $x_2(t)$, and among the ancestors of the time-$T$ population, $w_2(t)$.
+  (b) Rate of switches $1\to2$ and $2\to1$ along one sampled lineage per population, divided by the true mutation rate $\mu$ (bins of $0.1\,N_e$). Symbols: simulation. Dashed lines: weak-selection theory, derived in part~4.}
+  \label{fig:p1-ancestors}
+\end{figure}
 
 \paragraph{Where we are heading.}
-LaMont~\cite{LaMont2026} computes this bias explicitly (for weak selection).
+LaMont~\cite{LaMont2026} computes this bias explicitly (for weak selection); the dashed lines in Fig.~\ref{fig:p1-ancestors}b are his prediction.
 The result has the same mathematical form as an optimal-control problem: sampled lineages behave like an agent that chooses its own mutation rates to collect future fitness, while paying a cost for deviating from the true mutation rates.
-This gives a tractable likelihood for the tree.
+Because this description involves single lineages and not the hidden population, it gives a tractable likelihood for the tree.
 Part~2 sets up the model, part~3 explains why the exact likelihood is hard, and part~4 derives the bias and the control picture.
 
 \begin{board}
 \textbf{Data:} a dated tree, with a genotype at each tip. \quad \textbf{Want:} the fitness $f_g$ of each genotype, possibly varying in time.\\[2pt]
-\textbf{Hard because:} selection is relative (it depends on the competitors), and the population is hidden $\Rightarrow$ average over unseen histories.\\[2pt]
-\textbf{Key idea:} the tree only contains lineages that \emph{survived} to the sampling time $\Rightarrow$ they are weighted by their reproductive value, which depends on \emph{future} selection.\\[2pt]
-\textbf{Consequence:} sampled lineages seem to mutate ``in anticipation'' of future selection, like an agent optimising its future fitness.
+\textbf{Hard because:} selection is relative (it depends on the competitors), and the population is hidden, even if we sample everyone at $T$ $\Rightarrow$ average over unseen histories.\\[2pt]
+\textbf{Key idea:} the tree shows only \emph{ancestors}. Population $x_g(t)$ $\neq$ ancestors $w_g(t)$; reproductive value $w_g/x_g$ depends on \emph{future} selection.\\[2pt]
+\textbf{Consequence:} along sampled lineages, mutations towards soon-to-be-favoured genotypes look enhanced, \emph{before} selection acts: lineages ``anticipate'', like an agent optimising its future fitness.
 \end{board}

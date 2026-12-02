@@ -1,0 +1,217 @@
+% !TEX root = manuscript.tex
+% Preamble: packages, layout and custom macros. \input from manuscript.tex, right after \documentclass.
+% Merged from two earlier preambles: every package, environment and macro of both is defined here.
+% Works with the article class and with revtex4-2 (article-only packages are skipped under revtex).
+% Title, authors and \hypersetup{pdftitle=...} belong in the manuscript, not here.
+
+\makeatletter
+\newif\ifrevtex
+\@ifclassloaded{revtex4-2}{\revtextrue}{\revtexfalse}
+\makeatother
+
+% ------------------------------------------------
+% BASIC ENCODING AND LANGUAGE SETTINGS
+% ------------------------------------------------
+\usepackage[utf8]{inputenc}        % UTF-8 input (default in modern LaTeX, harmless)
+\usepackage[english]{babel}        % English hyphenation
+\usepackage{csquotes}              % Smart quotation handling
+\usepackage{xpatch}                % Command patching utility
+
+% ------------------------------------------------
+% PAGE LAYOUT AND SPACING
+% ------------------------------------------------
+\ifrevtex\else
+  \usepackage[top=1in, bottom=1in, left=1in, right=1in]{geometry}
+  \usepackage[switch]{lineno}      % line numbers (comment out \linenumbers to remove)
+  \linenumbers
+\fi
+\usepackage{setspace}              % \onehalfspacing, \doublespacing when needed
+
+% ------------------------------------------------
+% AUTHOR / TITLE BLOCK
+% ------------------------------------------------
+\ifrevtex\else
+  \usepackage{authblk}             % \author[1]{...} \affil[1]{...}
+\fi
+
+% ------------------------------------------------
+% MATHEMATICS
+% ------------------------------------------------
+\usepackage{amsfonts, amssymb, amsmath}
+\usepackage{mathtools}             % amsmath extensions
+\usepackage{xfrac}                 % slanted fractions \sfrac
+\usepackage{cancel}                % \cancel{...}
+
+\DeclareMathOperator*{\argmax}{argmax}
+\DeclareMathOperator*{\argmin}{argmin}
+
+% ------------------------------------------------
+% TABLES AND FLOATS
+% ------------------------------------------------
+\usepackage{array}                 % column types, needed by \newcolumntype below
+\usepackage{booktabs}              % \toprule \midrule \bottomrule
+\ifrevtex\else
+  \usepackage{longtable}           % tables across pages (revtex provides its own)
+  \usepackage{float}               % [H] placement
+\fi
+
+% ------------------------------------------------
+% GRAPHICS AND COLORS
+% ------------------------------------------------
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}{../figures/}}   % figures next to the main file, or one level up
+\usepackage{subcaption}
+\usepackage{caption}
+\captionsetup{
+  aboveskip=5pt,
+  labelfont={bf,footnotesize},
+  labelsep=period,
+  justification=justified,
+  textfont=footnotesize,
+  figurename=Fig.
+}
+
+% Boxes
+\usepackage[breakable]{tcolorbox}
+\newtcolorbox{board}{breakable,    % seminar "board" summary
+  colback=NavyBlue!5, colframe=NavyBlue, boxrule=0.5pt, arc=1pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt,
+  title=Board, fonttitle=\sffamily\small}
+\newtcolorbox{resultbox}[1][]{breakable,
+  colback=blue!5!white, colframe=blue!50!black,
+  fonttitle=\bfseries, title=#1}
+
+% ------------------------------------------------
+% OPTIONAL UTILITIES
+% ------------------------------------------------
+\usepackage{changepage}            % adjustwidth, for wide figures
+\ifrevtex\else
+  \usepackage{lastpage, fancyhdr}  % revtex handles page numbering
+  \fancyhf{}
+  \cfoot{\thepage}
+  % \rfoot{\thepage/\pageref{LastPage}}
+  % \pagestyle{fancy}
+\fi
+\usepackage{epstopdf}
+\usepackage{pifont}                % \ding{...}
+\usepackage[normalem]{ulem}        % \sout, \uline; normalem keeps \emph italic
+\usepackage[shortlabels]{enumitem} % \begin{enumerate}[(a)]
+\usepackage[
+    left = \flqq{},%
+    right = \frqq{},%
+    leftsub = \flq{},%
+    rightsub = \frq{}%
+]{dirtytalk}                       % \say{...}
+
+% ------------------------------------------------
+% BIBLIOGRAPHY
+% ------------------------------------------------
+% article: biblatex + biber; put \printbibliography at the end of the document.
+% revtex4-2: natbib is loaded by the class; put \bibliographystyle{apsrev4-2} \bibliography{references} at the end.
+\ifrevtex\else
+  \usepackage[
+    backend=biber,
+    style=numeric-comp,            % [1-3] compression
+    sorting=none,
+    maxnames=2,
+    url=false,
+  ]{biblatex}
+  \DeclareFieldFormat[article]{journaltitle}{#1}
+  \addbibresource{references.bib}
+\fi
+
+% ------------------------------------------------
+% CROSS-REFERENCES AND LINKS (hyperref loads late)
+% ------------------------------------------------
+\usepackage{nameref}
+\usepackage{hyperref}              % set pdftitle/pdfauthor with \hypersetup in the manuscript
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  citecolor=ForestGreen,
+  urlcolor=BrickRed
+}
+
+% ------------------------------------------------
+% CUSTOM COMMANDS
+% ------------------------------------------------
+% Equation shortcuts
+\newcommand{\EQ}{\begin{equation}}
+\newcommand{\EE}{\end{equation}}
+\newcommand{\EQA}{\begin{eqnarray}}
+\newcommand{\BEA}{\begin{eqnarray}}
+\newcommand{\EEA}{\end{eqnarray}}
+
+% Text subscripts
+\newcommand{\on}{\text{on}}
+\newcommand{\off}{\text{off}}
+\newcommand{\mf}{\text{f}}
+\newcommand{\act}{\text{act}}
+\newcommand{\rec}{\text{rec}}
+\newcommand{\step}{\text{step}}
+\newcommand{\ens}{\text{ens}}
+\newcommand{\peak}{\text{peak}}
+\newcommand{\tail}{\text{tail}}
+\newcommand{\gen}{\text{gen}}
+\newcommand{\largest}{\text{large}}
+\newcommand{\nonact}{\text{non-act}}
+\newcommand{\p}{\text{p}}
+\newcommand{\eq}{{\rm eq}}
+
+% Symbols
+\newcommand{\E}{\mathbb{E}}        % expectation
+\newcommand{\Ecal}{{\cal E}}
+\newcommand{\z}{z}
+\newcommand{\zbar}{\bar z}
+\newcommand{\Z}{{\cal Z}}
+\newcommand{\Zbar}{\bar {\cal Z}}
+\newcommand{\B}{{\cal B}}
+\newcommand{\T}{{\cal T}}
+\newcommand{\I}{{\cal I}}
+\newcommand{\X}{{\cal X}}
+\newcommand{\Po}{{\cal P}}
+\renewcommand{\P}{{\cal P}}        % overrides the pilcrow sign
+\newcommand{\K}{{\cal K}}
+\renewcommand{\a}{{\bf a}}         % overrides the tabbing accent \a
+\renewcommand{\b}{{\bf b}}         % overrides the bar-under accent \b
+\newcommand{\Ab}{{\bf Ab}}
+\renewcommand{\d}{{\rm d}}         % overrides the dot-under accent \d
+\newcommand{\x}{{\bf x}}
+\newcommand{\nint}{n}
+\newcommand{\ep}{\epsilon}
+\newcommand{\lam}{\lambda}
+\newcommand{\Lam}{\Lambda}
+\renewcommand{\epsilon}{\varepsilon}
+\newcommand{\DKL}{D_{\mathrm{KL}}}
+\newcommand{\DG}{E}
+% \newcommand{\DG}{\Delta G}
+\newcommand{\Nfree}{N_T^{o}}
+\newcommand{\Neng}{N_T^{\mathrm{eng}}}
+\newcommand{\teng}{\tau_{\mathrm{eng}}}
+\newcommand\W[1]{q^{}_{\! #1}}
+
+% Color annotations
+\providecommand{\comment}{}        % may be undefined, depending on the packages loaded
+\renewcommand{\comment}[1]{{\noindent \color{blue} #1}}
+\newcommand{\todo}[1]{{\noindent \color{red} #1}}
+\newcommand{\out}[1]{{\small \noindent \color{gray} #1}}
+\newcommand{\highlight}[1]{{\noindent \color{olive} #1}}
+\newcommand{\data}[1]{{\noindent \color{cyan} #1}}
+\newcommand{\change}[2]{\textcolor{purple}{\sout{#1}} \textcolor{teal}{#2}}
+\newcommand{\new}[1]{\textcolor{teal}{#1}}
+\newcommand{\vf}{\textbf{[verify]}}
+
+% Tables
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1\textwidth}}
+\newcolumntype{+}{!{\vrule width 2pt}}
+\newlength\savedwidth
+\newcommand\thickcline[1]{%
+  \noalign{\global\savedwidth\arrayrulewidth\global\arrayrulewidth 2pt}%
+  \cline{#1}%
+  \noalign{\vskip\arrayrulewidth}%
+  \noalign{\global\arrayrulewidth\savedwidth}%
+}
+
+% Misc
+\parskip 1ex
