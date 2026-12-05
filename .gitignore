@@ -232,3 +232,6 @@ texts/build/
 *.toc
 *.bbl
 *.blg
+
+# macOS
+.DS_Store

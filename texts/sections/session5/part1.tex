@@ -1,6 +1,6 @@
 % !TEX root = ../../manuscript.tex
 % part1.tex: seminar part 1. Edit here (this repo), not in Overleaf.
-% Figures: notebook section "Part 1 — Running example" -> texts/figures/session4/part1_*.pdf
+% Figures: notebook section "Part 1 — Running example" -> texts/figures/session5/part1_*.pdf
 %==========================================================
 \subsection{Part 1: The question}
 %==========================================================
@@ -13,6 +13,10 @@ From the sequences we reconstruct a dated phylogenetic tree.
 Each tip is a sample. Each internal node is a common ancestor of the samples below it.
 Following the tree from a tip towards the root means following one \emph{ancestral lineage} back in time.
 Each tip also carries a genotype label, such as the variant it belongs to.
+The genotype label refers to the selected locus. Many tips share it, so it cannot resolve the tree.
+The tree comes instead from neutral mutations elsewhere in the genome: each is inherited by all descendants of the individual that carried it, so it marks a clade, and a molecular clock turns the number of mutations into dates.
+This requires enough neutral mutations per unit time and little recombination, so that the whole genome shares one genealogy. Viruses and bacteria are close to this case.
+Following LaMont~\cite{LaMont2026}, we take the tree as known. Our simulations record the true genealogy, so their trees are exact (Fig.~\ref{fig:p1-genealogy}b). With real data, short branches without mutations stay unresolved, and the tree is itself an estimate.
 To keep the concepts clean, until part~5 we assume that all samples are taken at a single time $T$.
 Real trees have tips at different dates; part~5 shows how the method handles them.
 
@@ -32,24 +36,35 @@ During a short drug course (the \emph{pulse}), it is instead strongly favoured.
 The pulse ends shortly before we sample at time $T$.
 Time is measured in units of $N_e$ generations, roughly the time back to the common ancestor of two random individuals.
 
-Figure~\ref{fig:p1-genealogy} shows one simulated population of $N=40$ individuals.
+Figure~\ref{fig:p1-genealogy}a shows one simulated population of $N=40$ individuals.
 Each thin line links an individual to its parent in the previous generation, coloured by genotype.
 Together, the thin lines are the \emph{full} history of the population.
 Here we sample \emph{the whole population} at $T$ and keep only its ancestors (bold lines).
-The bold lines are the tree we could reconstruct from the sequences.
 \begin{itemize}
-  \item Most of the history is missing from the tree. Almost every line ends before $T$: those individuals left no descendants at $T$, so no sequence records them.
+  \item Most of the history is missing. Almost every line ends before $T$: those individuals left no descendants at $T$, so no sequence records them.
   \item The genotype~2 individuals alive before the pulse (thin orange) mostly die out, because of their cost.
-  \item One of them is different. A mutation $1\to2$ at $t\approx1.95$ (circle), shortly \emph{before} the pulse, starts the clade that takes over during the pulse. It is the ancestor of most of the population at $T$.
+  \item One of them is different. A mutation $1\to2$ at $t\approx1.95$ (circle), shortly \emph{before} the pulse, starts the clade that takes over during the pulse. It is the ancestor of the whole population at $T$.
 \end{itemize}
 
-\begin{figure}[t]
+The bold lines, redrawn as a phylogeny, are the tree we could reconstruct from the sequences (Fig.~\ref{fig:p1-genealogy}b).
+Each point where two ancestral lines merge, going back in time, becomes an internal node at that date.
+The data are this tree and the genotypes at its tips.
+The genotypes along the branches are not observed directly, but with rare mutations the tips pin them down: in Fig.~\ref{fig:p1-genealogy}b, the three small genotype-1 clades inside a genotype-2 tree can only come from three $2\to1$ mutations on those branches. What remains uncertain (exactly when on a branch a mutation happened) is summed over cheaply by the likelihood along the tree (part~5).
+\begin{itemize}
+  \item \emph{The tree is shallow.} Its root, the common ancestor of the population at $T$, lives at $t\approx2.05$ (dotted line in panel a). Everything earlier is a single line, and it is not in the tree. This includes the founding mutation at $t\approx1.95$: the tree starts with its root already in genotype~2.
+  \item \emph{The branching pattern carries the selection signal.} Most nodes fall during and just after the pulse, when the genotype~2 clade expanded. Before the pulse there are only a few long branches.
+  \item \emph{The tree records few mutations.} Only three, all $2\to1$ near the tips: the cost of genotype~2 acting again after the pulse.
+  \item \emph{The tree shows the ancestors, not the population.} Panel~c compares, for the same population, the fraction of genotype~2 among the ancestors of the time-$T$ population (read off the tree, from its root on) with the fraction in the whole population. From the root to the end of the pulse \emph{all} ancestors carry genotype~2, while only 30--50\% of the population does before the pulse.
+\end{itemize}
+
+\begin{figure}[th]
   \centering
-  \includegraphics[width=\textwidth]{session4/part1_genealogy}
-  \caption{Genealogy of one simulated population ($N=40$, Wright--Fisher) under the fitness pulse (grey band, $2.3\le t<2.7$).
-  Thin lines: every parent--offspring link, coloured by the offspring's genotype.
-  Bold lines: the ancestors of the whole population at the sampling time $T=3$, i.e.\ the reconstructed tree.
-  Circles: mutations on ancestral lineages.
+  \includegraphics[width=.9\textwidth]{session5/part1_genealogy}
+  \caption{One simulated population ($N=40$, Wright--Fisher) under the fitness pulse (grey band, $2.3\le t<2.7$).
+  (a) Genealogy. Thin lines: every parent--offspring link, coloured by the offspring's genotype. Bold lines: the ancestors of the whole population at the sampling time $T=3$. Dotted line: their common ancestor.
+  (b) The reconstructed tree: the bold lines of (a) from their common ancestor, drawn as a phylogeny. Squares: tip genotypes (data). Branch colours: genotypes along the branches, which the tip genotypes pin down here.
+  Circles in (a) and (b): mutations on ancestral lineages.
+  (c) Fraction of genotype~2 in the whole population, $x_2(t)$, which the tree does not show, and among the ancestors of the population at $T$, $w_2(t)$, which the tree gives from its root on.
   Parameters: $\mu=0.4$ in each direction, $f_1=0$, and $f_2=-2$ outside the pulse and $+8$ during it (rates per $N_e$ generations).}
   \label{fig:p1-genealogy}
 \end{figure}
@@ -59,7 +74,8 @@ The bold lines are the tree we could reconstruct from the sequences.
 Two facts get in the way.
 \begin{itemize}
   \item \emph{Selection is relative.} The population cannot grow without bound \highlight{(hosts and resources are limited)}. A genotype therefore expands only if it is fitter than the current population average. Its growth rate depends on which other genotypes are present, and how common they are, at that moment.
-  \item \emph{The population is hidden.} This is true even with perfect data. In Fig.~\ref{fig:p1-genealogy} we sampled \emph{everyone} at $T$, so we know the composition of the population at $T$ exactly. Yet the tree contains only the ancestors of that population. The lineages that died out, which are most of the population at any earlier time, leave no trace. Even along the tree, genotypes are observed only at the tips. So the composition of the population at earlier times is not observed. In practice we sample a tiny fraction, and the problem only gets worse.
+  \item \emph{The population is hidden.} This is true even with perfect data. In Fig.~\ref{fig:p1-genealogy} we sampled \emph{everyone} at $T$, so we know the composition of the population at $T$ exactly. Yet the tree contains only the ancestors of that population. The lineages that died out, which are most of the population at any earlier time, leave no trace. So the composition of the population at earlier times, $x(t)$, is not observed, and what the tree does show (the ancestors) is a biased picture of it (Fig.~\ref{fig:p1-genealogy}c).
+This is the hidden quantity that matters, because a genotype's growth depends on the composition of the population. In practice we sample a tiny fraction, and the problem only gets worse.
 \end{itemize}
 Together, these mean that the probability of the observed tree depends on a population history we do not see. An exact likelihood must average over all possible histories. Part~3 shows why this is intractable in practice.
 
@@ -81,7 +97,7 @@ At the sampling time the two coincide, $w_g(T)=x_g(T)$. Before $T$ they differ.
 Their ratio $w_g/x_g$ is the \emph{reproductive value} of genotype $g$: how many descendants at $T$ a genotype-$g$ individual leaves, relative to an average individual.
 It depends on the selection that genotype will meet \emph{between $t$ and $T$}: on the future, not on the past.
 
-Figure~\ref{fig:p1-ancestors}a compares $x_2$ and $w_2$, averaged over 3000 simulated populations.
+Figure~\ref{fig:p1-genealogy}c showed them for one population. Figure~\ref{fig:p1-ancestors}a compares $x_2$ and $w_2$ averaged over 3000 simulated populations.
 \begin{itemize}
   \item Long before the pulse, $w_2<x_2$ (at $t=1$: $0.12$ vs $0.19$). Genotype~2 pays its cost for a long time, so its lineages rarely reach $T$.
   \item Approaching the pulse, $w_2$ rises while $x_2$ stays flat. At the start of the pulse ($t=2.3$), half of the ancestors carry genotype~2 ($w_2\approx0.49$), but only a fifth of the population does ($x_2\approx0.20$).
@@ -102,7 +118,7 @@ There is no foresight. The ancestors are, by construction, the individuals that 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\textwidth]{session4/part1_ancestors}
+  \includegraphics[width=\textwidth]{session5/part1_ancestors}
   \caption{Population vs ancestors, averaged over 3000 simulated populations ($N=100$; same parameters as Fig.~\ref{fig:p1-genealogy}).
   (a) Fraction of genotype~2 in the population, $x_2(t)$, and among the ancestors of the time-$T$ population, $w_2(t)$.
   (b) Rate of switches $1\to2$ and $2\to1$ along one sampled lineage per population, divided by the true mutation rate $\mu$ (bins of $0.1\,N_e$). Symbols: simulation. Dashed lines: weak-selection theory, derived in part~4.}
