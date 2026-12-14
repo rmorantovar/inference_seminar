@@ -1,0 +1,29 @@
+\subsection{Mechanics as an optimal control problem}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\raggedright\arraybackslash}p{6.8cm} >{\raggedright\arraybackslash}p{6.8cm}}
+\toprule
+\textbf{Optimal control (noise-free)} & \textbf{Mechanics} \\
+\midrule
+State $x$ & Coordinate $q$ \\
+Control $u$ & Velocity $\dot{x}$ \\
+Dynamics $\dot{x} = f(x,u,t)$ & $\dot{x} = u$ \\
+Running cost $\ell(x,u,t)$ & Lagrangian $L = T - V$ \\
+Total cost $J[u]$ & Action $S$ \\
+Terminal cost $\Phi$ & Fixed endpoint $q_1$ (infinite cost elsewhere) \\
+Value function $W(x,t)$, the optimal cost-to-go & Action of the true path from $(x,t)$ to the endpoint \\
+Bellman / HJB equation & Hamilton--Jacobi equation \\
+Optimality condition $\partial L/\partial u = -\partial_x W$ & Momentum $p = \partial L/\partial \dot{x} = -\partial_x W$ \\
+Minimized value, $\min_u \{ L + u\, \partial_x W \}$ & $-H(x,p)$: minus the Hamiltonian (Legendre transform) \\
+Optimal feedback $u^{*}(x,t)$ & Velocity field derived from $W$ \\
+Equations along optimal trajectories & Hamilton's equations $\to$ Euler--Lagrange \\
+True minimum & Only stationarity (they agree for short enough times) \\
+``Planning'' with knowledge of the future & Selecting the path by its endpoint \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Classical mechanics is a deterministic optimal control problem in which the control is the velocity,
+the running cost is the Lagrangian, and the value function is the action-to-go.

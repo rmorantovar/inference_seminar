@@ -12,11 +12,15 @@ We sequence genomes sampled from an evolving population, for example a virus dur
 From the sequences we reconstruct a dated phylogenetic tree.
 Each tip is a sample. Each internal node is a common ancestor of the samples below it.
 Following the tree from a tip towards the root means following one \emph{ancestral lineage} back in time.
+
 Each tip also carries a genotype label, such as the variant it belongs to.
 The genotype label refers to the selected locus. Many tips share it, so it cannot resolve the tree.
 The tree comes instead from neutral mutations elsewhere in the genome: each is inherited by all descendants of the individual that carried it, so it marks a clade, and a molecular clock turns the number of mutations into dates.
-This requires enough neutral mutations per unit time and little recombination, so that the whole genome shares one genealogy. Viruses and bacteria are close to this case.
-Following LaMont~\cite{LaMont2026}, we take the tree as known. Our simulations record the true genealogy, so their trees are exact (Fig.~\ref{fig:p1-genealogy}b). With real data, short branches without mutations stay unresolved, and the tree is itself an estimate.
+This requires enough neutral mutations per unit time and little recombination, so that the whole genome shares one genealogy.
+Viruses and bacteria are close to this case.
+Following LaMont~\cite{LaMont2026}, we take the tree as known.
+Our simulations record the true genealogy, so their trees are exact (Fig.~\ref{fig:p1-genealogy}b).
+With real data, short branches without mutations stay unresolved, and the tree is itself an estimate.
 To keep the concepts clean, until part~5 we assume that all samples are taken at a single time $T$.
 Real trees have tips at different dates; part~5 shows how the method handles them.
 
@@ -41,7 +45,7 @@ Each thin line links an individual to its parent in the previous generation, col
 Together, the thin lines are the \emph{full} history of the population.
 Here we sample \emph{the whole population} at $T$ and keep only its ancestors (bold lines).
 \begin{itemize}
-  \item Most of the history is missing. Almost every line ends before $T$: those individuals left no descendants at $T$, so no sequence records them.
+  \item Most of the history is {\bf missing}. Almost every line ends before $T$: those individuals left no descendants at $T$, so no sequence records them.
   \item The genotype~2 individuals alive before the pulse (thin orange) mostly die out, because of their cost.
   \item One of them is different. A mutation $1\to2$ at $t\approx1.95$ (circle), shortly \emph{before} the pulse, starts the clade that takes over during the pulse. It is the ancestor of the whole population at $T$.
 \end{itemize}
@@ -74,10 +78,10 @@ The genotypes along the branches are not observed directly, but with rare mutati
 Two facts get in the way.
 \begin{itemize}
   \item \emph{Selection is relative.} The population cannot grow without bound \highlight{(hosts and resources are limited)}. A genotype therefore expands only if it is fitter than the current population average. Its growth rate depends on which other genotypes are present, and how common they are, at that moment.
-  \item \emph{The population is hidden.} This is true even with perfect data. In Fig.~\ref{fig:p1-genealogy} we sampled \emph{everyone} at $T$, so we know the composition of the population at $T$ exactly. Yet the tree contains only the ancestors of that population. The lineages that died out, which are most of the population at any earlier time, leave no trace. So the composition of the population at earlier times, $x(t)$, is not observed, and what the tree does show (the ancestors) is a biased picture of it (Fig.~\ref{fig:p1-genealogy}c).
-This is the hidden quantity that matters, because a genotype's growth depends on the composition of the population. In practice we sample a tiny fraction, and the problem only gets worse.
+  \item \emph{The population is hidden.} This is true even with perfect data. In Fig.~\ref{fig:p1-genealogy} we sampled \emph{everyone} at $T$, so we know the composition of the population at $T$ exactly. Yet the tree contains only the ancestors of that population. The lineages that died out, which are most of the population at any earlier time, leave no trace. So {\bf the composition of the population at earlier times, $x(t)$, is not observed}, and what the tree does show (the ancestors) is a biased picture of it (Fig.~\ref{fig:p1-genealogy}c).
+  This is the hidden quantity that matters, because a genotype's growth {\bf depends} on the composition of the population. In practice we sample a tiny fraction, and the problem only gets worse.
 \end{itemize}
-Together, these mean that the probability of the observed tree depends on a population history we do not see. An exact likelihood must average over all possible histories. Part~3 shows why this is intractable in practice.
+\highlight{Together, these mean that the probability of the observed tree depends on a population history we do not see. An exact likelihood must average over all possible histories}. Part~3 shows why this is intractable in practice.
 
 \paragraph{The standard workaround.}
 Phylodynamic birth--death models (e.g.\ the skyline models in BEAST~2) treat each lineage as branching independently, with its own rate per genotype and time interval.
@@ -137,3 +141,7 @@ Part~2 sets up the model, part~3 explains why the exact likelihood is hard, and 
 \textbf{Key idea:} the tree shows only \emph{ancestors}. Population $x_g(t)$ $\neq$ ancestors $w_g(t)$; reproductive value $w_g/x_g$ depends on \emph{future} selection.\\[2pt]
 \textbf{Consequence:} along sampled lineages, mutations towards soon-to-be-favoured genotypes look enhanced, \emph{before} selection acts: lineages ``anticipate'', like an agent optimising its future fitness.
 \end{board}
+
+\paragraph{The catch} 
+Writing the likelihood of the interacting model means averaging over the hidden $x(t)$, and that is what makes it hard. LaMont's approach keeps the few-parameter model and avoids that average by working with single lineages.
+The difference is whether the time dependence of the rates comes from the shared population or is fitted bin by bin.
