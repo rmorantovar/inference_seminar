@@ -4,7 +4,7 @@
 %==========================================================
 \subsection{Part 2: The minimal model}
 %==========================================================
-% Goal: the model behind the running example, up to the Kimura operator L_x, which Eq. 4 (part 4a) uses.
+% Goal: the model behind the running example, up to the Kimura operator L_x, which LaMont Eq. 4 (part 4a) uses.
 % Not derived from scratch: L_x is built from the mean and variance of one generation.
 
 %----------------------------------------------------------
@@ -23,7 +23,7 @@ In the running example $k=2$, $\mu_{12}=\mu_{21}=0.4$, $f_1=0$, and $f_2=-2$ out
 With two genotypes the composition is a single number, and we write $x\equiv x_2$, so $x_1=1-x$.
 
 Two conventions to keep in mind.
-In these notes and in the notebook $\mu_{gg}=0$. The paper sometimes sets instead $\mu_{gg}=-\sum_{g'\neq g}\mu_{gg'}$ (e.g.\ Eqs.~3 and 8), which makes the rows of the matrix $\mu$ sum to zero; we will see below where this convention comes from.
+In these notes and in the notebook $\mu_{gg}=0$. The paper sometimes sets instead $\mu_{gg}=-\sum_{g'\neq g}\mu_{gg'}$ (e.g.\ LaMont Eqs.~3 and 8), which makes the rows of the matrix $\mu$ sum to zero; we will see below where this convention comes from.
 The letter $w$ denotes the ancestral fraction $w_g$ in the notes and, unrelated, the selection weight of an individual in the notebook code.
 
 The mutation rate is a property of each individual and does not depend on the pulse: during and outside the pulse, every genotype-1 individual mutates to genotype~2 at rate $\mu_{12}=0.4$.
@@ -44,7 +44,7 @@ From generation $n$ to $n+1$, each of the $N$ offspring is made independently, i
   \item \emph{Copy, then possibly mutate.} The offspring inherits the parent's genotype $g$ and then switches to $g'$ with probability $\mu_{gg'}\Delta t$.
 \end{enumerate}
 The simulation records the parent of every offspring. Following these records backward gives the genealogies of part~1.
-The paper simulates instead a continuous-time Moran process, in which individuals are born and die one at a time with rates $\beta_g=\tfrac12[\lambda+(f_g-\bar f)]$ and $\delta_g=\tfrac12[\lambda-(f_g-\bar f)]$, $\lambda=N/N_e$ (App.~A, Eq.~A1), and $\bar f$ is the mean fitness defined below. Both models have the same large-$N$ limit, the diffusion described by the Kimura operator below.
+The paper simulates instead a continuous-time Moran process, in which individuals are born and die one at a time with rates $\beta_g=\tfrac12[\lambda+(f_g-\bar f)]$ and $\delta_g=\tfrac12[\lambda-(f_g-\bar f)]$, $\lambda=N/N_e$ (LaMont App.~A, Eq.~A1), and $\bar f$ is the mean fitness defined below. Both models have the same large-$N$ limit, the diffusion described by the Kimura operator below.
 
 \emph{Only fitness differences matter.} If every fitness is shifted by the same constant, $f_g\to f_g+c$, Eq.~\eqref{eq:p2-pg} is unchanged: the factor $e^{c\Delta t}$ appears in the numerator and in every term of the denominator, and cancels exactly.
 If everyone becomes fitter, nobody gains, because there are still only $N$ slots. Setting $f_1=0$ in the running example only picks genotype~1 as the reference.
@@ -119,7 +119,7 @@ Our simulation is an idealized haploid Wright--Fisher population, so $N_e=N$.
 Measuring time in units of $N_e$ generations sets $N_e=1$ in all formulas, and that is why one generation lasts $\Delta t=1/N$.
 Conversions: $t=t_{\rm gen}/N_e$, $f=N_e\,f_{\rm gen}$, $\mu=N_e\,\mu_{\rm gen}$. In the running example with $N=100$, $f_2=8$ means $8\%$ more offspring per generation, and $\mu=0.4$ means a mutation probability $0.004$ per generation.
 
-\emph{Why this time unit.} Two lineages followed back one generation pick the same parent with probability $1/N$ (neutral case). They merge at rate $1/N_e$, i.e.\ $1$ per unit time, so the mean time back to the common ancestor of two individuals is one unit. The same rate appears as the discount $1/N_e$ in Eq.~11 and as the pairwise coalescence hazard in Eq.~22.
+\emph{Why this time unit.} Two lineages followed back one generation pick the same parent with probability $1/N$ (neutral case). They merge at rate $1/N_e$, i.e.\ $1$ per unit time, so the mean time back to the common ancestor of two individuals is one unit. The same rate appears as the discount $1/N_e$ in LaMont Eq.~11 and as the pairwise coalescence hazard in LaMont Eq.~22.
 Conventions differ by factors of $2$: for diploids $N_e\to2N_e$ (hence the $4N_es$ of many textbooks), and in a Moran process $N_e\approx N/2$.
 
 \emph{Who wins, selection or drift?} Over $n$ generations the mean change from selection adds up linearly, $n\,s_{\rm gen}x(1-x)$, while the drift fluctuations add up like a random walk, with standard deviation $\sqrt{n\,x(1-x)/N}$.
@@ -132,10 +132,10 @@ In our units, $n^*/N=1/\big(s^2x(1-x)\big)$ does not depend on $N$: fixing $f$ p
 \begin{equation}
   \sigma = 2N_e\,s, \qquad \theta = 2N_e\,\mu .
 \end{equation}
-$|\sigma|\gg1$ means that selection dominates drift; $|\sigma|\ll1$ is the weak-selection regime in which Eq.~11 is derived.
+$|\sigma|\gg1$ means that selection dominates drift; $|\sigma|\ll1$ is the weak-selection regime in which LaMont Eq.~11 is derived.
 $\theta$ is the expected number of mutations on the two lineages of a pair before they coalesce ($2$ lineages $\times$ rate $\mu$ $\times$ mean time $N_e$). For $\theta\ll1$ the population is almost always monomorphic, for $\theta\gg1$ both genotypes coexist.
 The factor $2$ is fixed by the stationary distribution, derived below.
-In the running example ($N_e=1$), $\theta=0.8$, $\sigma=-4$ outside the pulse and $\sigma=+16$ during it; the paper's pulse (Fig.~3) has $\theta=0.1$ and $\sigma=20$.
+In the running example ($N_e=1$), $\theta=0.8$, $\sigma=-4$ outside the pulse and $\sigma=+16$ during it; the paper's pulse (LaMont Fig.~3) has $\theta=0.1$ and $\sigma=20$.
 Neither example is in the strict weak-selection regime. The theory still matches the simulations in Fig.~\ref{fig:p1-ancestors}b; part~6 discusses why.
 
 %----------------------------------------------------------
@@ -191,11 +191,11 @@ Example during the pulse at $x=0.2$: $L_x\,x=M=1.52$, and $L_x\,x^2=2x\,M+V=0.60
 \end{equation}
 with $\partial_h=\partial/\partial x_h$. For $k=2$ it reduces to Eq.~\eqref{eq:p2-kimura2}.
 
-\todo{Check against the typeset App.~B of the paper: in the extracted text, $L^{\rm sel}$ seems to be printed without the factor $x_h$, and Eq.~B2 seems to end with $L^{\rm mut}_x\Psi_g$ instead of $L^{\rm sel}_x\Psi_g$. The factor $x_h$ is required by Eq.~\eqref{eq:p2-mean}.}
+\todo{Check against the typeset LaMont App.~B: in the extracted text, $L^{\rm sel}$ seems to be printed without the factor $x_h$, and LaMont Eq.~B2 seems to end with $L^{\rm mut}_x\Psi_g$ instead of $L^{\rm sel}_x\Psi_g$. The factor $x_h$ is required by Eq.~\eqref{eq:p2-mean}.}
 
 %----------------------------------------------------------
 \paragraph{Backward and forward: what ``moves the conditioning backward'' means.}
-The population evolves forward in time, but $L_{\x}$ propagates conditional expectations backward. For a fixed final time $T$ and function $F$, let
+\highlight{The population evolves forward in time, but $L_{\x}$ propagates conditional expectations backward}. For a fixed final time $T$ and function $F$, let
 \begin{equation}
   u(\x,t) \;\equiv\; \E\big[F(\x(T))\,\big|\,\x(t)=\x\big],
 \end{equation}
@@ -219,7 +219,7 @@ where the adjoint $L^\dagger_{\x}$ is obtained by moving the derivatives from $F
   \partial_t p \;=\; L^\dagger_x\, p \;=\; -\partial_x\big(M\,p\big) + \tfrac12\,\partial_x^2\big(V\,p\big),
   \label{eq:p2-forward}
 \end{equation}
-the \emph{forward Kolmogorov} (Fokker--Planck) equation. The paper calls $L^\dagger_x$ the forward Fisher--Kimura generator (Fig.~1a).
+the \emph{forward Kolmogorov} (Fokker--Planck) equation. The paper calls $L^\dagger_x$ the forward Fisher--Kimura generator (LaMont Fig.~1a).
 
 \begin{center}
 \renewcommand{\arraystretch}{1.3}
@@ -227,28 +227,39 @@ the \emph{forward Kolmogorov} (Fokker--Planck) equation. The paper calls $L^\dag
 \toprule
  & \textbf{Backward}, $L_{\x}$ & \textbf{Forward}, $L^\dagger_{\x}$ \\
 \midrule
+question & given the state now, what happens at $T$? & given the start, where will the population be? \\
 acts on & conditional expectations $u(\x,t)$ & probability densities $p(\x,t)$ \\
+what moves & the time at which $\x$ is specified (the conditioning), from $T$ back & the distribution of $\x$, from $0$ forward \\
 fixed data & final condition at $T$ & initial distribution \\
-solved & from $T$ back to $t$ & from $0$ forward to $t$ \\
 derivatives & outside: $M\,\partial_x u+\tfrac12 V\,\partial_x^2 u$ & inside: $-\partial_x(Mp)+\tfrac12\partial_x^2(Vp)$ \\
-in the paper & Eq.~4 & Fig.~1a \\
+typical uses & quantities defined by a future outcome: fixation probabilities, reproductive value, $w_g$ & distribution of $\x$ at a later time, stationary distribution (LaMont Eq.~16) \\
+in the paper & LaMont Eq.~4 & LaMont Fig.~1a \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+In both columns the population itself evolves forward in time.
+The backward equation does not move the state backward: it moves the time at which the state is specified. Each step turns ``the expected value of $F$ at $T$ given the state at $t$'' into ``given the state at $t-dt$''.
+With the time remaining, $\tau=T-t$, Eq.~\eqref{eq:p2-backward} reads $\partial_\tau u=L_{\x}u$, with $u=F$ at $\tau=0$: the expected final value, seen from $\x$, changes with the time remaining at rate $L_{\x}u$.
+It must be solved from $T$ towards earlier times: the data sit at $T$, and in $\tau$ the equation smooths like a heat equation, which is stable only in that direction. The forward equation is stable only from $0$ forward.
+
+The two operators describe the same process, and are interchangeable in principle: $\E[F(\x(T))]=\int F\,p(\cdot,T)\,d\x=\int u(\cdot,0)\,p(\cdot,0)\,d\x$. What decides which one to use is the question, not whether we simulate or infer.
+Neither produces the tree: both act on the composition only (see below).
+Inference can use both. In the exact likelihood (LaMont Eq.~20), the hidden population histories are generated forward by $L^\dagger_{\x}$, and along each history the tree is evaluated from the tips back towards the root. The tractable likelihood of part~5 uses only backward objects: $\psi$, solved from $T$ back, and pruning from the tips. In this problem the backward direction is natural because the data sit at the sampling time and we ask about the past that led to them.
 
 \emph{Example: one individual.} With $L$ the $2\times2$ matrix above, $u(g,t)=P(\text{genotype 2 at } T\mid \text{genotype } g \text{ at } t)$ is a column vector with $-\partial_t u=L\,u$, while the probabilities $p(g,t)$ form a row vector with $\partial_t p=p\,L$: for a matrix, the adjoint is the transpose.
 For $\mu_{12}=\mu_{21}=\mu$ and $\tau=T-t$, $u(1,t)=\tfrac12\big(1-e^{-2\mu\tau}\big)$ and $u(2,t)=\tfrac12\big(1+e^{-2\mu\tau}\big)$. Check: $-\partial_t u(1)=\partial_\tau u(1)=\mu e^{-2\mu\tau}=\mu\big(u(2)-u(1)\big)$. For $\mu=0.4$ and $\tau=1$, $u(1)=0.275$.
 
 \emph{What $L_{\x}$ does not see.} $L_{\x}$ acts on functions of the composition only: it knows how many individuals carry each genotype, not who descends from whom.
 The ancestral fraction of part~1, $w_g(\x,t)=P(\text{ancestor at } t \text{ has genotype } g\mid\x(t)=\x)$, is conditioned on $\x$ at $t$ and has a final condition at $T$, $w_g(\x,T)=x_g$. It is a backward object, so $L_{\x}$ (not $L^\dagger_{\x}$) updates its conditioning.
-But $w_g$ also tracks the genotype of the ancestor along its lineage, information that $L_{\x}$ does not carry. This is why Eq.~4 (part~4a) contains, besides $L_{\x}w_g$, mutation gain and loss terms.
+But $w_g$ also tracks the genotype of the ancestor along its lineage, information that $L_{\x}$ does not carry. This is why LaMont Eq.~4 (part~4a) contains, besides $L_{\x}w_g$, mutation gain and loss terms.
 
 %----------------------------------------------------------
 \paragraph{Checks.}
 \begin{itemize}
   \item \emph{Neutral, no mutation} ($s=0$, $\mu=0$). Then $L_x=\frac{x(1-x)}{2N_e}\partial_x^2$ and $L_x\,x=0$. By Eq.~\eqref{eq:p2-backward} with $F(x)=x$, $u=x$ solves the backward equation: $\E[x(T)\mid x(t)=x]=x$. The frequency of a neutral allele is unbiased (a martingale). As $T-t\to\infty$ the allele is lost or fixed, so $\E[x(T)]=P(\text{fixation})$: a neutral allele fixes with probability equal to its current frequency.
   \item \emph{Deterministic limit} ($N_e\to\infty$). The drift term vanishes, $L_x=M(x)\partial_x$, and Eq.~\eqref{eq:p2-backward} becomes $-\partial_t u=M\,\partial_x u$. It is solved by $u(x,t)=F(X(T))$, where $X$ follows $\dot X=M(X)$ from $X(t)=x$: without drift, the backward equation just transports $F$ along the deterministic trajectory.
-  \item \emph{Stationary distribution (Eq.~16 of the paper).} Write Eq.~\eqref{eq:p2-forward} as $\partial_t p=-\partial_x J$, with probability flux $J=Mp-\tfrac12\partial_x(Vp)$. A stationary state with no net flux has $J=0$, i.e.\ $\tfrac12\partial_x(Vp)=M\,p$. With $q\equiv Vp$ this is $\partial_x\log q=2M/V$, so
+  \item \emph{Stationary distribution (LaMont Eq.~16).} Write Eq.~\eqref{eq:p2-forward} as $\partial_t p=-\partial_x J$, with probability flux $J=Mp-\tfrac12\partial_x(Vp)$. A stationary state with no net flux has $J=0$, i.e.\ $\tfrac12\partial_x(Vp)=M\,p$. With $q\equiv Vp$ this is $\partial_x\log q=2M/V$, so
   \begin{equation}
     p(x)\;\propto\;\frac{1}{V(x)}\exp\!\Big(\int^x\frac{2M(y)}{V(y)}\,dy\Big).
   \end{equation}
@@ -256,9 +267,9 @@ But $w_g$ also tracks the genotype of the ancestor along its lineage, informatio
   \begin{equation}
     p(x)\;\propto\;e^{\sigma x}\,x^{\theta-1}(1-x)^{\theta-1},\qquad \sigma=2N_e s,\;\; \theta=2N_e\mu,
   \end{equation}
-  which is Eq.~16 and fixes the factors $2$ in $\sigma$ and $\theta$.
+  which is LaMont Eq.~16 and fixes the factors $2$ in $\sigma$ and $\theta$.
   For $\theta<1$ the factors $x^{\theta-1}$ and $(1-x)^{\theta-1}$ diverge at the boundaries: the population spends most of its time near $x=0$ or $x=1$.
-  \item \emph{Drift shifts the mean.} For the running example outside the pulse ($\sigma=-4$, $\theta=0.8$), integrating Eq.~16 numerically gives $\langle x\rangle=0.204$ and $\mathrm{Var}(x)=0.0436$, not the deterministic $x^*=0.161$.
+  \item \emph{Drift shifts the mean.} For the running example outside the pulse ($\sigma=-4$, $\theta=0.8$), integrating LaMont Eq.~16 numerically gives $\langle x\rangle=0.204$ and $\mathrm{Var}(x)=0.0436$, not the deterministic $x^*=0.161$.
   At stationarity $\E[x]$ does not change, so $\E[M(x)]=0$. Since $M(x)=2x^2-2.8x+0.4$ is quadratic, exactly $\E[M(x)]=M(\langle x\rangle)+\tfrac12M''\,\mathrm{Var}(x)=M(\langle x\rangle)+2\,\mathrm{Var}(x)$, so $M(\langle x\rangle)=-2\,\mathrm{Var}(x)=-0.087$, which puts $\langle x\rangle$ beyond $x^*$. Numerically, $M(0.204)=-0.087$.
   The simulated population fraction before the pulse in Fig.~\ref{fig:p1-ancestors}a ($0.19$ at $t=1$) lies between the two values.
   \todo{Check numerically: is the difference between $0.19$ and $0.204$ due to the initial condition $x_2(0)=0.15$ (not yet relaxed) or to finite $N=100$?}
@@ -293,7 +304,7 @@ Its total $n\equiv\sum_g n_g$ obeys $\dot n=\sum_g f_g n_g=\bar f\,n$, since the
 The fractions $x_g=n_g/n$ then obey $\dot x_g=\dot n_g/n-x_g\,\dot n/n=x_g(f_g-\bar f)+\sum_{h\neq g}(x_h\mu_{hg}-x_g\mu_{gh})$, which is Eq.~\eqref{eq:p2-mean}.
 So, without drift, the nonlinear replicator--mutator dynamics is a \emph{linear} growth equation followed by normalization, and the resampling step of the filter does exactly this normalization.
 The solution of Eq.~\eqref{eq:p2-linear} has a path-integral (Feynman--Kac) representation: $n_g(t)$ is a sum over mutational paths of a single individual, generated by $\mu$, each weighted by $\exp\big(\int f_{g(t')}\,dt'\big)$, the fitness collected along the path.
-Read backward from a sampling time $T$, the same weights, summed over the paths from $t$ to $T$ that start in $g$, are proportional to the expected number of descendants at $T$ of an individual of genotype $g$ at time $t$ (paper, Eqs.~A14--A15), i.e.\ to its reproductive value. Its logarithm is the fitness potential $\psi_g$ of part~4. At finite $N_e$ the resampling noise modifies this picture and adds the discount $-\psi_g/N_e$ in Eq.~11.
+Read backward from a sampling time $T$, the same weights, summed over the paths from $t$ to $T$ that start in $g$, are proportional to the expected number of descendants at $T$ of an individual of genotype $g$ at time $t$ (LaMont Eqs.~A14--A15), i.e.\ to its reproductive value. Its logarithm is the fitness potential $\psi_g$ of part~4. At finite $N_e$ the resampling noise modifies this picture and adds the discount $-\psi_g/N_e$ in LaMont Eq.~11.
 
 %----------------------------------------------------------
 \begin{board}
