@@ -1,0 +1,229 @@
+% !TEX root = ../../manuscript.tex
+% part3.tex: seminar part 3. Edit here (this repo), not in Overleaf.
+% Paper: LaMont Eqs. 20-22 (main text) = Eqs. D1, D11-D12, D17-D18 (App. D); reversed rates: LaMont Eq. 3.
+%==========================================================
+\subsection{Part 3: Why the likelihood is hard}
+%==========================================================
+% Goal: the exact likelihood is an average over hidden population histories (a path integral).
+% Sets up part 4: we want a description of lineages that does not need the population path.
+
+%----------------------------------------------------------
+\paragraph{Data, parameters, likelihood.}
+The data are $D=(\mathcal T,G)$:
+\begin{itemize}
+  \item $\mathcal T$, the dated tree: its topology (who merges with whom) and the dates of its nodes. As in part~1, it is reconstructed from neutral mutations and taken as known.
+  \item $G=(G_1,\dots,G_n)$, the genotypes at the selected locus of the $n$ samples, taken at the sampling time $T$ (all at the same time until part~5).
+\end{itemize}
+The parameters $\Theta$ are those of the model of part~2: the fitness functions $f_g(t)$, the mutation rates $\mu_{gg'}$ and $N_e$.
+In practice $f$ is described by a few numbers. In the running example, $\Theta$ = (cost $2$, boost $8$, $\mu=0.4$), with the pulse times known: a few fitness values, not one free rate per genotype and time interval.
+The \emph{likelihood} is
+\begin{equation}
+  P(D\mid\Theta),
+\end{equation}
+the probability (density) that the model with parameters $\Theta$ produces exactly this tree with these tip genotypes. It is a function of $\Theta$ for fixed data, not a probability of $\Theta$.
+Maximum likelihood, used in the paper, picks the $\Theta$ that maximizes it; a Bayesian analysis multiplies it by a prior.
+By the chain rule of probability, exactly (LaMont Eq.~21),
+\begin{equation}
+  P(G,\mathcal T\mid\Theta) \;=\; \underbrace{P(\mathcal T\mid\Theta)}_{\text{tree}}\;\times\;\underbrace{P(G\mid\mathcal T,\Theta)}_{\text{genotypes on the tree}} .
+  \label{eq:p3-split}
+\end{equation}
+Notation: $T$ is the sampling time and $\mathcal T$ the tree (the paper distinguishes them only by font). We write $P(D\mid\Theta)$ rather than a symbol $L$ for the likelihood, to avoid confusion with the Kimura operator $L_{\x}$. Capital $G$ is the data, lowercase $g$ a genotype label.
+
+\emph{The smallest example.} Two samples at $T$, neutral evolution, tree only. Two lineages coalesce at rate $1/N_e$ (part~2), so the time $\tau$ back to their common ancestor has density $P(\tau\mid N_e)=\frac{1}{N_e}e^{-\tau/N_e}$.
+Here $N_e$ is a free parameter (time is measured in a fixed unit, such as days, not in units of $N_e$).
+For the observed $\tau=0.5$, the likelihood is $0.541$, $0.736$, $0.607$, $0.389$ for $N_e=0.25$, $0.5$, $1$, $2$.
+Maximizing $\log P=-\log N_e-\tau/N_e$ gives $-1/N_e+\tau/N_e^2=0$, i.e.\ $\hat N_e=\tau$: the best estimate of the coalescence time scale is the one observed coalescence time.
+
+%----------------------------------------------------------
+\paragraph{If we knew the population history.}
+Suppose, for a moment, that we knew the full path of the composition, $X=\{\x(t)\}_{t\le T}$.
+This is the quantity the tree does not show (part~1), so the exercise is a thought experiment, but it identifies exactly what makes the problem hard.
+
+\emph{Why knowing $X$ helps.} Selection is relative: the fate of a genotype depends on the composition of the whole population (part~2). This is what couples the lineages to each other and to the hidden population.
+If $X$ is given, the composition at every time is a known number. All the coupling is then frozen into known, time-dependent rates, and every lineage of the tree evolves, backward from its tip, as a simple Markov process with these rates. The only remaining interaction between lineages is that two of them can merge.
+The calculation becomes a standard phylogenetic one, like a substitution model on a coalescent tree.
+
+We follow the tree from the tips, where the data are, back towards the root. Three ingredients are needed, each derived from the Wright--Fisher model of part~2.
+
+\emph{1. Sampling the tips.} The $n$ samples are taken at random from the population at $T$. Each has genotype $g$ with probability $x_g(T)$, independently of the others if $n\ll N$ (so that sampling without replacement is negligible). Hence
+\begin{equation}
+  P(G\mid X,\Theta)=\prod_{i=1}^{n} x_{G_i}(T).
+  \label{eq:p3-tips}
+\end{equation}
+Example: three tips, all of genotype~2, have probability $0.9^3=0.73$ if $x_2(T)=0.9$, and $0.5^3=0.125$ if $x_2(T)=0.5$. The tip genotypes alone already favour paths with a high $x_2(T)$.
+
+\emph{Removing $X$ from the conditioning: easy for the tips.} Eq.~\eqref{eq:p3-tips} is well defined, but it cannot be evaluated: $x(T)$ is not observed (we see $n$ samples, not the population). To obtain a probability that does not depend on $X$, we average over all paths the population could have followed, weighted by their probability under the model (law of total probability):
+\begin{equation*}
+  P(G\mid\Theta) \;=\; \int\mathcal DX\;P(X\mid\Theta)\;P(G\mid X,\Theta),
+\end{equation*}
+where $\int\mathcal DX$ denotes this weighted sum over paths (made precise below).
+For the tips this path integral collapses. Eq.~\eqref{eq:p3-tips} depends on the path only through its endpoint $\x(T)$. Split every path into its endpoint and everything before it, and sum first over everything before: the total probability of all paths that end at $\x(T)=\x$ is the probability density $p(\x,T\mid\Theta)$. Hence
+\begin{equation*}
+  P(G\mid\Theta) \;=\; \int d\x\;p(\x,T\mid\Theta)\,\prod_{i=1}^{n}x_{G_i} .
+\end{equation*}
+For two genotypes, with $x=x_2$, $n_2$ tips of genotype~2 and $n_1$ of genotype~1,
+\begin{equation*}
+  P(G\mid\Theta) \;=\; \int_0^1 p(x,T\mid\Theta)\;x^{n_2}(1-x)^{n_1}\,dx \;=\; \E\big[x^{n_2}(1-x)^{n_1}\big],
+\end{equation*}
+a moment of the distribution of $x$ at the single time $T$. The parameters enter only through $p(x,T\mid\Theta)$, which the forward equation~\eqref{eq:p2-forward} gives (a PDE in one variable, solved from the initial distribution up to $T$).
+\emph{Example.} If the population at $T$ is at its stationary distribution (LaMont Eq.~16, $\theta=0.8$), three tips of genotype~2 have probability $\E[x^3]=0.049$, $0.269$ and $0.596$ for $\sigma=-4$, $0$ and $+4$ (numerical integration). The tips alone already prefer $\sigma=+4$, at the cost of a one-dimensional integral.
+What the tips cannot tell is \emph{when} selection acted: they constrain $\x$ at one time only, and very different histories can lead to similar distributions at $T$. That information is in the tree.
+
+\emph{2. Genotype changes along a lineage, backward in time.}
+Take a lineage that has genotype $g$ at time $t+dt$, and ask for the genotype of its parent at time $t$.
+In one step of the model, the offspring of genotype $g$ are of two kinds: offspring of a genotype-$g$ parent that did not mutate, and fresh mutants from some other genotype $g'$.
+To first order in $dt$, the fraction of the population that is a fresh mutant $g'\to g$ is $x_{g'}\,\mu_{g'g}\,dt$, and the fraction of genotype $g$ is $x_g$.
+Our lineage is one of the genotype-$g$ individuals, and given $X$ nothing distinguishes it from the others. By Bayes' rule, its parent had genotype $g'$ with probability
+\[
+  P(\text{parent } g'\mid \text{offspring } g) \;=\; \frac{\text{fraction of fresh mutants } g'\to g}{\text{fraction of } g} \;=\; \frac{x_{g'}\,\mu_{g'g}\,dt}{x_g}.
+\]
+So, read backward in time, the lineage jumps from $g$ to $g'$ at rate (LaMont Eq.~3)
+\begin{equation}
+  \mu^{\rm rev}_{gg'}(\x) \;=\; \mu_{g'g}\,\frac{x_{g'}}{x_g} .
+  \label{eq:p3-murev}
+\end{equation}
+Note the order of the indices: the backward jump $g\to g'$ undoes a forward mutation $g'\to g$, hence $\mu_{g'g}$.
+The factor $x_{g'}/x_g$ makes lineages flow, backward in time, towards abundant genotypes: a rare genotype is mostly made of recent mutants from common ones, so a lineage in a rare genotype is likely to have come from a common one shortly before.
+Example ($\mu=0.4$, $x_2=0.2$): a genotype-2 lineage jumps back to genotype~1 at rate $0.4\times0.8/0.2=1.6$, while a genotype-1 lineage jumps back to genotype~2 at rate $0.4\times0.2/0.8=0.1$. Forward in time, both genotypes mutate at the same rate $0.4$.
+Birth and death do not appear in Eq.~\eqref{eq:p3-murev}: they change how many individuals carry each genotype, which is already contained in $X$, but they never change the genotype of a lineage.
+
+\emph{3. Coalescence of two lineages.}
+Take two lineages that both have genotype $g$ at time $t+dt$. Without a mutation in this step (a correction of order $\mu\,dt$), both parents have genotype $g$.
+In the Wright--Fisher model, all genotype-$g$ individuals have the same weight $e^{f_g\Delta t}$, so each lineage picks its parent uniformly among the $Nx_g$ individuals of genotype $g$, independently of the other. They pick the same parent, i.e.\ they coalesce, with probability $1/(Nx_g)$ per generation. With $N=N_e$ and one generation $=1/N_e$ units of time, the coalescence rate is
+\begin{equation}
+  \frac{1}{N_e\,x_g}
+  \label{eq:p3-coal}
+\end{equation}
+per unit time. Two lineages with different genotypes cannot coalesce in this step, since a parent has one genotype.
+In the paper's Moran model the rate is $2\beta_g/(Nx_g)$ (LaMont Eq.~D18), which differs from Eq.~\eqref{eq:p3-coal} by terms of order $f_g-\bar f$; LaMont drops them in the weak-selection limit.
+Rare genotypes coalesce fast, because there are few possible parents: two genotype-2 lineages merge at rate $5$ if $x_2=0.2$, and at rate $1.1$ if $x_2=0.9$ (units of $1/N_e$).
+This is how the shape of the tree records the history of $\x$: a clade that expanded from a small fraction has its coalescences concentrated at the times when it was still rare.
+
+\emph{Putting the three together.} Given $X$, the probability of the tree is built by following all lineages from the tips back to the root. In each small step $dt$, every lineage may jump to another genotype (rate $\mu^{\rm rev}$), and every pair of lineages with the same genotype may merge (rate $1/(N_ex_g)$). The tree tells us when the merges happened, and that no other merge happened.
+A probability for the tree is obtained by multiplying, along the way, (i) the rate of each observed coalescence, at its time, and (ii) the probability $\exp\!\big(-\int\text{total rate}\,dt\big)$ that nothing else happened in between.
+The genotypes along the branches are not observed, so this is summed over all genotype histories compatible with the tip genotypes.
+
+\emph{The tree factor as a formula} (the analogue of Eq.~\eqref{eq:p3-tips} for the tips). Call $H$ a genotype history of the tree: a genotype for every branch at every time, which agrees with $G$ at the tips and in which the two lineages of every coalescence carry the same genotype when they merge. Along $H$, let $n_g(t)$ be the number of lineages of genotype $g$ at time $t$. Then
+\begin{equation}
+  P(\mathcal T\mid G,X,\Theta) \;=\; \sum_{H}\;
+  \underbrace{\prod_{c}\frac{1}{N_e\,x_{g_c}(t_c)}}_{\text{coalescences}}\;
+  \underbrace{\prod_{j}\mu^{\rm rev}_{g_jg_j'}\big(\x(t_j)\big)}_{\text{genotype jumps}}\;
+  \underbrace{\exp\!\Big(-\int_{t_{\rm root}}^{T}\Lambda_H(t)\,dt\Big)}_{\text{nothing else happens}} ,
+  \label{eq:p3-tree}
+\end{equation}
+\begin{equation*}
+  \Lambda_H(t) \;=\; \sum_g \binom{n_g(t)}{2}\frac{1}{N_e\,x_g(t)} \;+\; \sum_g n_g(t)\sum_{g'\neq g}\mu^{\rm rev}_{gg'}\big(\x(t)\big).
+\end{equation*}
+Here $c$ runs over the coalescences of the tree, at times $t_c$, between two lineages of genotype $g_c$; $j$ runs over the jumps of $H$, from $g_j$ to $g_j'$ (backward in time) at times $t_j$; and $\Lambda_H(t)$ is the total rate of all possible events at time $t$ (any pair of same-genotype lineages merging, any lineage jumping).
+Each history contributes the rates of the events it contains, times the probability that no other event happened. The tree fixes the coalescences; the jumps are not observed and are summed over through $H$.
+LaMont describes this computation in words (App.~D, ``Exact inference'', with LaMont Eqs.~3 and D18); Eq.~\eqref{eq:p3-tree} is our explicit form of it.
+The sum over $H$ is a sum over many histories, but it does not have to be done term by term: Felsenstein's pruning algorithm does it recursively from the tips to the root, at a cost proportional to the number of branches (part~5).
+For the tiny tree below, keeping only the history without jumps, Eq.~\eqref{eq:p3-tree} has one coalescence and no jump, and $\Lambda=1/(N_ex_2)+2\mu^{\rm rev}_{21}$ over the interval $\tau$: this is the row ``tree factor'' of the table.
+
+\emph{Removing $X$ from the conditioning: hard for the tree.} The same step for the full data reads
+\begin{equation*}
+  P(G,\mathcal T\mid\Theta) \;=\; \int\mathcal DX\;P(X\mid\Theta)\;P(G\mid X,\Theta)\;P(\mathcal T\mid G,X,\Theta),
+\end{equation*}
+with Eq.~\eqref{eq:p3-tree} for the last factor. We do not try to compute it; it is enough to see why the trick that worked for the tips fails.
+\begin{itemize}
+  \item \emph{The tree reads $\x$ at many times, not one.} Eq.~\eqref{eq:p3-tree} evaluates $x_g$ at every coalescence time $t_c$, at every jump time $t_j$, and continuously along the branches through $\int\Lambda_H\,dt$. The integrand depends on the whole stretch of the path from the root to $T$, so it cannot be reduced to an integral over its endpoint. What is needed is the joint distribution of $\x$ at all these times, which, as the times become dense, is the distribution over paths.
+  \item \emph{It is not a moment of the path.} The tips gave a polynomial in $x(T)$, whose average is a moment. The tree contains $1/x_g$ and $\exp\!\big(-\int\Lambda_H\,dt\big)$ with $1/x_g$ and $x_{g'}/x_g$ inside the integral: a nonlinear functional of the path, whose average no single-time distribution can give.
+  \item \emph{The sum over histories sits inside the average.} For every path $X$, the sum over genotype histories $H$ in Eq.~\eqref{eq:p3-tree} has to be done again (one pruning per path), because the weight of each history depends on $X$.
+  \item \emph{The factors share the same path.} The tips and the tree read the same $X$, so their averages cannot be taken separately: in general $\E[AB]\neq\E[A]\,\E[B]$. In the tiny tree below, the tips favour a large $x_2(T)$ and the early coalescence a small $x_2$ shortly before $T$; whether both can hold depends on how $x_2$ can move in between, a property of paths.
+\end{itemize}
+The paragraphs ``But the history is hidden'' and ``Why this is intractable'' below write this average as an explicit path integral and explain why it is too expensive in practice.
+
+\emph{A tiny tree.} Two tips, both of genotype~2, merge at time $\tau=0.1$ before $T$ ($N_e=1$, $\mu=0.4$). Take $x_2$ constant over this short interval, and keep only the genotype history without mutations on the two branches (the other histories need a jump back to genotype~1 on both branches before the merge, and are much less probable here).
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcc}
+\toprule
+ & $x_2=0.2$ & $x_2=0.9$ \\
+\midrule
+coalescence rate $1/x_2$ & $5$ & $1.11$ \\
+backward jump rate $\mu^{\rm rev}_{21}=0.4\,x_1/x_2$, per lineage & $1.6$ & $0.044$ \\
+nothing else happens: $\exp[-(1/x_2+2\mu^{\rm rev}_{21})\,\tau]$ & $0.440$ & $0.887$ \\
+tree factor: (nothing else) $\times$ (coalescence rate) & $2.20$ & $0.99$ \\
+tip factor $x_2^2$ & $0.04$ & $0.81$ \\
+\midrule
+product & $0.088$ & $0.80$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The early merge favours a rare genotype~2 (tree factor $2.2$ vs $1.0$), while the tip genotypes favour a common one ($0.04$ vs $0.81$).
+In a real tree the composition changes in time, and different parts of the data constrain it at different times: the tips constrain $\x(T)$, each coalescence constrains $x_g$ at its own date.
+This is the point of the exercise: \emph{the data are informative about the whole path $X$, and given $X$ the likelihood is easy to compute.}
+What is missing is $X$ itself.
+
+\emph{Where is selection?} Look at what $P(D\mid X,\Theta)$ contains: the tips, $x_{G_i}(T)$; the backward jumps, $\mu^{\rm rev}=\mu_{g'g}\,x_{g'}/x_g$; the coalescences, $1/(N_ex_g)$. It involves $\mu$, $N_e$ and the path $X$, but \emph{not the fitness} $f$.
+(In the paper's Moran version $f$ enters the coalescence rate weakly, through $\beta_g$, and LaMont drops it at weak selection.)
+Given the path, selection has already done its work: it shaped $X$, and the tree only reads $X$.
+The information about $f$ enters through the probability of the path under the model, $P(X\mid\Theta)$:
+\begin{equation*}
+  P(D\mid\Theta) \;=\; \int\mathcal D X\;\underbrace{P(X\mid\Theta)}_{f\text{ enters here}}\;\underbrace{P(D\mid X,\Theta)}_{\text{easy, independent of } f} ,
+\end{equation*}
+where $\int\mathcal DX$ denotes the sum over all paths (made precise below).
+If $X$ were observed, the likelihood would be $P(D,X\mid\Theta)=P(X\mid\Theta)\,P(D\mid X,\Theta)$, and $f$ would be inferred mostly from how $X$ moves, through $P(X\mid\Theta)$; this is what trajectory methods do with frequency time series.
+Since $X$ is hidden, $f$ influences the likelihood \emph{only} through which paths receive weight in the average. The average cannot be skipped: it is the only place where selection enters.
+
+%----------------------------------------------------------
+\paragraph{But the history is hidden: a path integral.}
+$X$ is not observed (part~1). The exact likelihood is therefore the average over all paths the population could have followed, weighted by their probability under the model (LaMont Eq.~20):
+\begin{equation}
+  P(G,\mathcal T\mid\Theta) \;=\; \E_{X\mid\Theta}\Big[\,P(G\mid X,\Theta)\;P(\mathcal T\mid G,X,\Theta)\,\Big],
+  \label{eq:p3-exact}
+\end{equation}
+where the paths $X$ are generated by the forward Kimura operator $L^\dagger_{\x}$ of part~2.
+$\Theta$ enters twice: in the probability of each path (selection, mutation and drift shape $X$), and in the likelihood of the data given the path (through $\mu$ and $N_e$ in Eqs.~\eqref{eq:p3-murev} and \eqref{eq:p3-coal}).
+To see that this is a path integral, discretize time, $t_0<t_1<\dots<t_K=T$. The average becomes
+\begin{equation}
+  \int d\x(t_0)\,d\x(t_1)\cdots d\x(t_K)\; p\big(\x(t_0)\big)\prod_{j=0}^{K-1}P\big(\x(t_{j+1})\mid\x(t_j)\big)\;\times\;P\big(D\mid \x(t_0),\dots,\x(t_K),\Theta\big),
+\end{equation}
+an integral over the composition at every time point, with $p(\x(t_0))$ the distribution at the starting time (e.g.\ the stationary distribution of part~2).
+For $K\to\infty$ it is an integral over continuous paths.
+This is the formal version of the statement of part~1: the probability of the observed tree depends on a population history we do not see.
+
+%----------------------------------------------------------
+\paragraph{Why this is intractable.}
+\begin{itemize}
+  \item \emph{Dimension.} The integral has $(k-1)$ dimensions per time point. Two genotypes over $3$ units of time with a step of $0.05$ already give $60$ dimensions. A grid with only $10$ values per dimension would have $10^{60}$ points.
+  \item \emph{Monte Carlo has a weight problem.} The obvious alternative is to simulate many paths $X$ from the model and average $P(D\mid X,\Theta)$ over them. This is unbiased, but most simulated paths are nearly incompatible with the data and contribute almost nothing.
+  In Fig.~\ref{fig:p1-genealogy}, for example, all ancestors carry genotype~2 from the root to the end of the pulse, and the tip genotypes require genotype~2 to dominate at $T$. A path in which genotype~2 never takes over gives a likelihood close to zero.
+  The likelihood given $X$ is a product of many factors (one per tip, per coalescence and per branch segment), so a few paths carry almost all the weight, and their share shrinks as the tree grows. The average then needs very many paths, or a clever proposal for them (importance sampling, particle filters).
+  \item \emph{Repeated for every $\Theta$.} Maximizing the likelihood requires this integral at every trial value of $\Theta$.
+\end{itemize}
+LaMont describes the exact approach as computationally prohibitive for realistic data, feasible perhaps for small systems and few time points with sophisticated importance samplers (App.~D, ``Exact inference using the lineage frequencies'').
+
+%----------------------------------------------------------
+\paragraph{Ways around it.}
+\begin{itemize}
+  \item \emph{Birth--death (skyline) models.} Each lineage branches and dies independently, at rates $\beta_g(t)$, $\delta_g(t)$ that are free parameters, piecewise constant in time. The population path disappears from the model, and the likelihood is computed by pruning.
+  The price, as discussed in part~1 and in LaMont's Discussion: the coupling $\beta_g-\delta_g=f_g-\bar f(\x)$ is dropped, so many rates are needed to describe what a few fitness values would produce; and independent branching has the noise of an infinite population (variance set by the birth rate, not by $1/N_e$), which can overstate the confidence about the deep past.
+  \item \emph{Trajectory methods} infer $\x(t)$ from frequencies observed at several times instead of from a tree (LaMont's Discussion); we do not consider them here.
+  \item \emph{LaMont's route.} Keep the coupled model, but find a description of single lineages that does not depend on $\x$. In the weak-selection limit two simplifications occur (part~5):
+  \begin{enumerate}
+    \item the tree factor $P(\mathcal T\mid\Theta)$ becomes the neutral coalescent, which depends only on $N_e$ (LaMont Eq.~22):
+    \begin{equation}
+      \log P(\mathcal T\mid N_e) \;=\; -\int \binom{|A(t)|}{2}\frac{dt}{N_e(t)} \;-\; \sum_{c}\log N_e(t_c),
+    \end{equation}
+    where $A(t)$ is the set of lineages alive at $t$ and $t_c$ are the coalescence times;
+    \item the genotype factor $P(G\mid\mathcal T,\Theta)$ is computed by pruning with the tilted mutation rates $\mu_{gg'}e^{\psi_{g'}-\psi_g}$ (LaMont Eq.~12), which depend on time but not on $\x$.
+  \end{enumerate}
+  The average over $X$ is then done analytically, once and for all, by solving an ODE for $\psi$ (LaMont Eq.~11). Part~4 shows where $\psi$ comes from and why $\x$ drops out.
+\end{itemize}
+\todo{Sign check: in the extracted text of LaMont Eq.~22 the minus sign of the first term is not visible; the expression above is the standard neutral-coalescent likelihood (for one pair it reduces to $-\tau/N_e-\log N_e$, as in the example above).}
+
+\todo{Tension with part~1: part~1 says ``the branching pattern carries the selection signal''. In the exact model it does (Eq.~\ref{eq:p3-coal}: rare genotypes coalesce fast). In LaMont's weak-selection likelihood the tree factor is neutral (LaMont Eqs.~D10--D12), so selection is inferred from how the tip genotypes are arranged on the tree, not from the branching pattern. Decide how to phrase this in part~1.}
+
+%----------------------------------------------------------
+\begin{board}
+\textbf{Likelihood:} $P(G,\mathcal T\mid\Theta)=P(\mathcal T\mid\Theta)\,P(G\mid\mathcal T,\Theta)$, with $\Theta=(f,\mu,N_e)$.\\[2pt]
+\textbf{Given the population path $X$, it is easy:} tips sampled with probability $x_{G_i}(T)$; lineages jump back $g\to g'$ at rate $\mu_{g'g}\,x_{g'}/x_g$; two $g$-lineages coalesce at rate $1/(N_ex_g)$.\\[2pt]
+\textbf{But $X$ is hidden:}
+\[
+  P(G,\mathcal T\mid\Theta)=\E_{X\mid\Theta}\big[P(G\mid X,\Theta)\,P(\mathcal T\mid G,X,\Theta)\big]
+\]
+an integral over all population paths, i.e.\ a path integral.\\[2pt]
+\textbf{Intractable:} $(k-1)\times$(number of time points) dimensions; Monte Carlo weights concentrate on few paths; repeat for every $\Theta$.\\[2pt]
+\textbf{Ways out:} drop the coupling (skyline birth--death), or find lineage dynamics that do not depend on $\x$ (LaMont, part~4).
+\end{board}

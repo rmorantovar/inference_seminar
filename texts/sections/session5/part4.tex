@@ -1,0 +1,310 @@
+% !TEX root = ../../manuscript.tex
+% part4.tex: seminar part 4 (the core). Edit here (this repo), not in Overleaf.
+% Paper: LaMont Eqs. 1, 3-12 (main text), App. A (control), App. C (gauge). Numbers: notebook solve_psi.
+%==========================================================
+\subsection{Part 4: The core: one equation, two readings}
+%==========================================================
+% (a) evolution: condition on survival -> Eq. 4 -> Feynman-Kac -> psi (Eq. 11)
+% (b) control: KL-control agent -> HJB -> the same Eq. 11
+% (c) same equation -> the dictionary
+
+Part~3 showed that the exact likelihood needs the hidden population path $X$, because the rates along the tree (Eqs.~\eqref{eq:p3-murev} and \eqref{eq:p3-coal}) depend on $\x(t)$.
+This part constructs a description of a single sampled lineage that, in the weak-selection limit, does not depend on $\x$.
+It is reached twice. First (a) from evolution: condition on the lineage surviving to the sample, and follow its genotype. Then (b) from control theory: an agent that steers its own mutations. Both lead to the same equation, LaMont Eq.~11, and (c) the match term by term is the dictionary of the introduction.
+
+%==========================================================
+\subsubsection{(a) Evolution: conditioning on survival}
+%==========================================================
+
+\paragraph{The ancestral distribution.}
+Sample one individual uniformly at random from the population at time $T$, and follow its lineage back to a time $t<T$. Define
+\begin{equation}
+  w_g(\x,t) \;=\; P\big(\text{the ancestor at } t \text{ has genotype } g \;\big|\; \x(t)=\x\big),
+  \qquad w_g(\x,T)=x_g ,
+  \label{eq:p4-w}
+\end{equation}
+the \emph{ancestral distribution}, already met in part~1 (there averaged over $\x$). At $t=T$ the ``ancestor'' is the sampled individual itself, which has genotype $g$ with probability $x_g$; this is the final condition.
+Equivalently, $w_g$ is the expected fraction of the time-$T$ population that descends from the genotype-$g$ individuals alive at $t$.
+The ratio and its logarithm are
+\begin{equation}
+  v_g \;=\; \frac{w_g}{x_g}\quad\text{(reproductive value)},\qquad
+  \Psi_g \;=\; \log\frac{w_g}{x_g}\quad\text{(fitness potential, LaMont Eq.~1)},
+  \label{eq:p4-v}
+\end{equation}
+with $v_g(\x,T)=1$ and $\Psi_g(\x,T)=0$. Since $\sum_g w_g=1$, the normalization is $\sum_g x_g v_g=\sum_g x_ge^{\Psi_g}=1$.
+
+\emph{Assumption (exchangeability).} The state of the population is fully described by $\x$: all individuals with the same genotype at time $t$ are interchangeable, so each has the same expected share $v_g/N$ of the time-$T$ population. This fails if there is hidden structure, such as fitness variation within a genotype or spatial structure.
+
+\emph{Example.} Two genotypes, no mutation, genotype~2 favoured with $\sigma=10$, and $T$ far in the future. At time $t$, genotype~2 is at $x_2=0.1$. With $\mu=0$ and $T-t\to\infty$ the population at $T$ is fixed for one genotype: genotype~2 with probability $u(x_2)$, Kimura's fixation probability. Then every individual at $T$ descends from a genotype-2 individual at $t$, otherwise none does. So
+\[
+  w_2=u(0.1)=\frac{1-e^{-\sigma x_2}}{1-e^{-\sigma}}=\frac{1-e^{-1}}{1-e^{-10}}=0.632,
+  \qquad v_2=\frac{0.632}{0.1}=6.3,\qquad v_1=\frac{0.368}{0.9}=0.41 .
+\]
+Genotype~2 is $10\%$ of the population at $t$ but accounts for $63\%$ of the ancestry: a genotype-2 individual leaves, in expectation, about $15$ times as many descendants as a genotype-1 individual. In the neutral case $u(x_2)=x_2$, so $w=x$ and $v=1$.
+
+%----------------------------------------------------------
+\paragraph{Deriving LaMont Eq.~4: first-step analysis.}
+We relate $w$ at $t$ to $w$ at $t+dt$, as for the backward equation of part~2 (Eq.~\ref{eq:p2-backward}). Write $A(t)$ for the genotype of the ancestor at time $t$, and $\x'=\x(t+dt)$.
+
+\emph{Step 1: condition on the state at $t+dt$.} By the law of total probability, summing over the genotype $h$ of the ancestor at $t+dt$ and averaging over $\x'$,
+\begin{equation*}
+  w_g(\x,t)=\E_{\x'}\Big[\sum_h P\big(A(t+dt)=h\mid \x',\x\big)\;P\big(A(t)=g\mid A(t+dt)=h,\x',\x\big)\Big].
+\end{equation*}
+
+\emph{Step 2: the first factor is $w$ at $t+dt$.} Which individual at $t+dt$ is the ancestor of the sample depends only on what happens after $t+dt$, and given $\x'$ that does not depend on $\x(t)$ (Markov property). So $P(A(t+dt)=h\mid\x',\x)=w_h(\x',t+dt)$.
+
+\emph{Step 3: the second factor is the backward jump of part~3.} The ancestor at $t+dt$ is a genotype-$h$ individual. Whether it will be an ancestor of the sample depends only on its genotype and on the future (exchangeability), not on whether it is a fresh mutant. So its parent has the genotype of the parent of a random genotype-$h$ individual: by Bayes' rule (Eq.~\ref{eq:p3-murev}),
+\begin{equation*}
+  P\big(A(t)=g\mid A(t+dt)=h\big)=
+  \begin{cases}
+    \mu_{gh}\,\dfrac{x_g}{x_h}\,dt & g\neq h \quad\text{(fresh mutant $g\to h$)},\\[8pt]
+    1-\displaystyle\sum_{g'\neq g}\mu_{g'g}\,\frac{x_{g'}}{x_g}\,dt & g=h \quad\text{(no mutation)},
+  \end{cases}
+\end{equation*}
+up to $O(dt^2)$.
+
+\emph{Step 4: combine.} Inserting both factors,
+\begin{equation*}
+  w_g(\x,t)=\E_{\x'}\Big[w_g(\x',t+dt)\Big(1-\sum_{g'\neq g}\mu_{g'g}\frac{x_{g'}}{x_g}dt\Big)+\sum_{h\neq g}w_h(\x',t+dt)\,\mu_{gh}\frac{x_g}{x_h}\,dt\Big].
+\end{equation*}
+
+\emph{Step 5: average over $\x'$ with the generator.} By Eq.~\eqref{eq:p2-generator}, $\E_{\x'}[w_g(\x',t+dt)]=w_g(\x,t+dt)+dt\,L_{\x}w_g(\x,t+dt)+o(dt)$. In the terms already multiplied by $dt$, replacing $w(\x')$ by $w(\x)$ costs $o(dt)$. Moving $w_g(\x,t+dt)$ to the left, dividing by $dt$ and letting $dt\to0$:
+\begin{equation}
+  -\partial_t w_g(\x,t) \;=\; \sum_{g'\neq g}\Big(\underbrace{x_g\,\mu_{gg'}\,\frac{w_{g'}}{x_{g'}}}_{\text{gain}}\;-\;\underbrace{x_{g'}\,\mu_{g'g}\,\frac{w_g}{x_g}}_{\text{loss}}\Big)\;+\;\underbrace{L_{\x}w_g}_{\x\text{ moves}} ,
+  \qquad w_g(\x,T)=x_g .
+  \label{eq:p4-eq4}
+\end{equation}
+This is LaMont Eq.~4.
+
+\paragraph{Reading Eq.~\eqref{eq:p4-eq4}.}
+The equation keeps the books on who gets credit for the descendants at $T$.
+\begin{itemize}
+  \item \emph{Gain.} Genotype-$g$ individuals produce mutants of genotype $g'$ at the rate $x_g\mu_{gg'}$ (per unit of population). Each mutant carries the reproductive value $v_{g'}=w_{g'}/x_{g'}$ of its new genotype, and its descendants are credited to its genotype-$g$ ancestor.
+  \item \emph{Loss.} Genotype-$g$ individuals at $t+dt$ that arrived by mutation from $g'$ count in $w_g(t+dt)$, but their ancestor at $t$ had genotype $g'$: their share is subtracted.
+  \item \emph{$L_{\x}w_g$.} The composition itself changes during $dt$, by selection, mutation and drift, and $w$ is re-evaluated at the new $\x$. This is the backward Kolmogorov term of part~2: it moves the $\x$-conditioning from $t+dt$ back to $t$. Births and deaths enter only here.
+\end{itemize}
+The two parts do different jobs: $L_{\x}$ updates the conditioning on the population, while the gain and loss terms move the genotype of the ancestor (part~2, ``what $L_{\x}$ does not see'').
+Eq.~\eqref{eq:p4-eq4} is \emph{linear} in $w$, and it is a backward equation: it is solved from the final condition at $T$ towards earlier times. It is exact under the diffusion approximation and exchangeability.
+Selection does not appear explicitly; it enters through $L_{\x}$ (the term $x_h(f_h-\bar f)\partial_h$).
+
+\paragraph{Checks.}
+\begin{itemize}
+  \item \emph{Probability is conserved.} Summing the gain and loss terms over $g$, and relabelling $g\leftrightarrow g'$ in the loss, both become $\sum_{g,g'}x_g\mu_{gg'}w_{g'}/x_{g'}$ and cancel. With $L_{\x}1=0$, $\sum_gw_g=1$ is preserved.
+  \item \emph{Neutral: ancestors are a typical sample.} Without selection, try $w_g=x_g$. The gain minus loss is $\sum_{g'}(x_g\mu_{gg'}-x_{g'}\mu_{g'g})$, minus the mutational mean change of $x_g$; and $L_{\x}x_g=M_g$, which without selection is exactly that mutational mean change (Eq.~\ref{eq:p2-mean}). The two cancel, so $w=x$ solves Eq.~\eqref{eq:p4-eq4} with the right final condition.
+  \item \emph{No mutation: Kimura's fixation probability.} Two genotypes, $\mu=0$, $T-t\to\infty$. Eq.~\eqref{eq:p4-eq4} reduces to $L_xw_2=0$: $s\,x(1-x)\,w_2'+\frac{x(1-x)}{2N_e}\,w_2''=0$, i.e.\ $w_2''=-\sigma\,w_2'$. So $w_2'\propto e^{-\sigma x}$, and with $w_2(0)=0$, $w_2(1)=1$ (the ancestor must have the genotype that fixed), $w_2=(1-e^{-\sigma x})/(1-e^{-\sigma})$, the example above.
+\end{itemize}
+
+%----------------------------------------------------------
+\paragraph{What a sampled lineage does, forward in time (LaMont Eq.~7).}
+Follow the ancestral lineage forward, from $t$ to $t+dt$. By Bayes' rule, a second time,
+\begin{align*}
+  P\big(A(t+dt)=g'\mid A(t)=g\big)&=\frac{P\big(A(t)=g\mid A(t+dt)=g'\big)\,P\big(A(t+dt)=g'\big)}{P\big(A(t)=g\big)}\\
+  &=\mu_{gg'}\frac{x_g}{x_{g'}}\,dt\;\frac{w_{g'}}{w_g}
+  \;=\;\mu_{gg'}\,\frac{v_{g'}}{v_g}\,dt ,
+\end{align*}
+using Step~3 for the first factor and $w$ for the others ($\x(t+dt)=\x(t)+o(1)$). Along a sampled lineage, mutations $g\to g'$ therefore occur at the rate (LaMont Eqs.~7--8)
+\begin{equation}
+  \mu^{\rm lineage}_{gg'}(\x) \;=\; \mu_{gg'}\,\frac{v_{g'}}{v_g} \;=\; \mu_{gg'}\,e^{\Psi_{g'}(\x)-\Psi_g(\x)} .
+  \label{eq:p4-tilt}
+\end{equation}
+Mutations towards genotypes of higher reproductive value are enhanced by $e^{\Psi_{g'}-\Psi_g}$, those towards lower reproductive value suppressed. This is the bias seen in Fig.~\ref{fig:p1-ancestors}b.
+But Eq.~\eqref{eq:p4-tilt} still depends on $\x$ through $\Psi(\x)$. To remove $\x$ we need the equation for $\Psi$.
+
+%----------------------------------------------------------
+\paragraph{Reproductive value as a Feynman--Kac average.}
+Substitute $w_g=x_gv_g$ in Eq.~\eqref{eq:p4-eq4}. The left side is $-x_g\,\partial_tv_g$ ($x_g$ is a variable, not a function of $t$). On the right:
+\begin{itemize}
+  \item gain $=\sum_{g'}x_g\mu_{gg'}v_{g'}$; loss $=\sum_{g'}x_{g'}\mu_{g'g}v_g$;
+  \item for a second-order operator, $L_{\x}(ab)=a\,L_{\x}b+b\,L_{\x}a+\Gamma(a,b)$, where the cross term comes from the drift part only: $\Gamma(a,b)=\frac1{N_e}\sum_{h,h'}x_h(\delta_{hh'}-x_{h'})\,\partial_ha\,\partial_{h'}b$. With $a=x_g$ ($\partial_hx_g=\delta_{hg}$):
+  \[
+    L_{\x}(x_gv_g)=x_g\,L_{\x}v_g+v_g\Big[x_g(f_g-\bar f)+\sum_h\big(x_h\mu_{hg}-x_g\mu_{gh}\big)\Big]+\frac{x_g}{N_e}\Big(\partial_gv_g-\sum_hx_h\partial_hv_g\Big),
+  \]
+  using $L_{\x}x_g=M_g$ (Eq.~\ref{eq:p2-mean}).
+\end{itemize}
+The loss cancels against $v_g\sum_hx_h\mu_{hg}$. Dividing by $x_g$,
+\begin{equation}
+  -\partial_tv_g \;=\; \sum_{g'}\mu_{gg'}\big(v_{g'}-v_g\big) \;+\; \big(f_g-\bar f(\x)\big)\,v_g \;+\; L_{\x}v_g \;+\; \frac1{N_e}\Big(\partial_gv_g-\sum_hx_h\,\partial_hv_g\Big),
+  \qquad v_g(\x,T)=1 .
+  \label{eq:p4-v-eq}
+\end{equation}
+This is a backward equation, as in part~2, for a pair $(g,\x)$ that moves in time: $g$ jumps at the \emph{neutral} rates $\mu_{gg'}$ (first term), and $\x$ diffuses with $L_{\x}$ plus an extra drift $\frac1{N_e}(\delta_{gh}-x_h)$ of each $x_h$ (last term). In addition it has a ``potential'' term $(f_g-\bar f)v_g$.
+A backward equation with a potential has the Feynman--Kac solution
+\begin{equation}
+  v_g(\x,t) \;=\; \E\Big[\exp\Big(\int_t^T\big(f_{g(s)}-\bar f(\x(s))\big)\,ds\Big)\;\Big|\;g(t)=g,\ \x(t)=\x\Big].
+  \label{eq:p4-fk}
+\end{equation}
+The reproductive value of a genotype-$g$ individual is the average, over its possible future mutational paths (at the neutral rates $\mu$), of the exponential of the fitness advantage it collects over the population mean until the sampling time.
+This is the reweighting of the particle filter of part~2: conditioning on survival to $T$ weights each path by $e^{\int(f-\bar f)}$.
+The extra drift of $\x$ towards $g$ is the size-biasing of a finite population (the paper's ``It\^o-drift'' term): given that a lineage carries genotype $g$, its own descendants are part of the population, and they pull the composition towards $g$ by an amount of order $1/N_e$. It vanishes for $N_e\to\infty$.
+\comment{The interpretation of the extra drift is ours; the equation is LaMont Eq.~5 written for $v=e^\Psi$.}
+
+%----------------------------------------------------------
+\paragraph{The fitness potential (LaMont Eqs.~5--6).}
+Set $v_g=e^{\Psi_g}$ in Eq.~\eqref{eq:p4-v-eq} and divide by $v_g$. Term by term:
+\begin{itemize}
+  \item $-\partial_tv_g/v_g=-\partial_t\Psi_g$;
+  \item $\sum_{g'}\mu_{gg'}(v_{g'}-v_g)/v_g=\sum_{g'}\mu_{gg'}\big(e^{\Psi_{g'}-\Psi_g}-1\big)$;
+  \item $L_{\x}e^{\Psi_g}/e^{\Psi_g}=L_{\x}\Psi_g+\frac1{2N_e}\sum_{h,h'}x_h(\delta_{hh'}-x_{h'})\,\partial_h\Psi_g\,\partial_{h'}\Psi_g$ (chain rule: the second derivative of $e^\Psi$ produces $(\partial\Psi)^2$);
+  \item the extra drift gives $\frac1{N_e}\big(\partial_g\Psi_g-\sum_hx_h\partial_h\Psi_g\big)$.
+\end{itemize}
+Using $\sum_{h,h'}x_h(\delta_{hh'}-x_{h'})a_ha_{h'}=\sum_hx_ha_h^2-\big(\sum_hx_ha_h\big)^2$,
+\begin{equation}
+\begin{split}
+  -\partial_t\Psi_g \;=\;& \sum_{g'}\mu_{gg'}\big(e^{\Psi_{g'}-\Psi_g}-1\big) \;+\; f_g-\bar f \;+\; L_{\x}\Psi_g
+  \;+\;\frac1{N_e}\Big(\partial_g\Psi_g-\sum_hx_h\,\partial_h\Psi_g\Big)\\
+  &+\;\frac1{2N_e}\Big[\sum_hx_h\big(\partial_h\Psi_g\big)^2-\Big(\sum_hx_h\,\partial_h\Psi_g\Big)^2\Big],
+\end{split}
+  \label{eq:p4-eq6}
+\end{equation}
+which is LaMont Eq.~6, exact under the same assumptions as Eq.~\eqref{eq:p4-eq4}. It is nonlinear in $\Psi$, but only because of the change of variables: Eq.~\eqref{eq:p4-eq4} is linear.
+Its first two terms already have the form of LaMont Eq.~11. The problem is that $\Psi$ depends on $\x$, a function of $k-1$ continuous variables: Eq.~\eqref{eq:p4-eq6} is a PDE in high dimension, and the lineage rates \eqref{eq:p4-tilt} still need $\x$.
+
+%----------------------------------------------------------
+\paragraph{Separating the lineage from the population (LaMont Eqs.~9--11).}
+The lineage rates \eqref{eq:p4-tilt} depend only on the \emph{differences} $\Psi_{g'}-\Psi_g$. They are free of $\x$ if these differences do not depend on $\x$. The normalization $\sum_gx_ge^{\Psi_g}=1$ prevents the $\Psi_g$ themselves from being $\x$-independent, so we write (LaMont Eq.~9)
+\begin{equation}
+  \Psi_g(\x,t)=\psi_g(t)-\phi(\x,t),\qquad \phi(\x,t)=\log\sum_hx_h\,e^{\psi_h(t)} ,
+  \label{eq:p4-split}
+\end{equation}
+with $\psi_g$ specific to the genotype and independent of $\x$, and $\phi$ common to all genotypes; $\phi$ is fixed by the normalization.
+Two facts make this useful.
+\begin{itemize}
+  \item \emph{Gauge freedom.} Adding the same quantity $\xi(\x,t)$ to every $\psi_g$ shifts $\phi$ by $\xi$ and leaves $\Psi_g$, $w_g$ and the lineage rates unchanged. So any term of the equation for $\psi_g$ that is the same for all $g$ is irrelevant and can be dropped (LaMont App.~C).
+  \item \emph{Most terms of Eq.~\eqref{eq:p4-eq6} are then the same for all $g$.} With Eq.~\eqref{eq:p4-split}: $e^{\Psi_{g'}-\Psi_g}=e^{\psi_{g'}-\psi_g}$; $\partial_h\Psi_g=-\partial_h\phi=-e^{\psi_h-\phi}$ for every $g$, so $L_{\x}\Psi_g$, the squared-gradient term and $\bar f$ are $g$-independent; $\partial_t\phi$ is $g$-independent.
+\end{itemize}
+The only $g$-dependent term left from the population is the extra drift: $\partial_g\Psi_g=-e^{\psi_g-\phi}$ and $\sum_hx_h\partial_h\Psi_g=-\sum_hx_he^{\psi_h-\phi}=-1$, so it equals $\frac1{N_e}\big(1-e^{\psi_g-\phi(\x)}\big)$. Keeping the $g$-dependent terms (LaMont Eq.~10),
+\begin{equation*}
+  -\partial_t\psi_g \;=\; \sum_{g'}\mu_{gg'}\big(e^{\psi_{g'}-\psi_g}-1\big)+f_g-\frac1{N_e}\,e^{\psi_g-\phi(\x)} .
+\end{equation*}
+This is still not free of $\x$: exact separation is obstructed by $e^{\psi_g-\phi(\x)}$.
+\emph{Weak selection.} If $\psi_g-\phi$ is small, $e^{\psi_g-\phi}=1+\psi_g-\phi+O\big((\psi_g-\phi)^2\big)$. The terms $1-\phi(\x)$ are the same for all $g$ and are dropped by the gauge freedom. What remains is LaMont Eq.~11 (Eq.~\ref{eq:lamont11} of the introduction):
+\begin{equation}
+  -\partial_t\psi_g(t) \;=\; \sum_{g'}\mu_{gg'}\big(e^{\psi_{g'}-\psi_g}-1\big)\;+\;f_g(t)\;-\;\frac1{N_e}\,\psi_g ,\qquad \psi_g(T)=0,
+  \label{eq:p4-eq11}
+\end{equation}
+with an error of order $(\psi_g-\phi)^2/N_e$. This is valid in the weak-selection limit ($\sigma\ll1$), or when selection acts over times short compared with $N_e$.
+Eq.~\eqref{eq:p4-eq11} is an ODE in $k$ variables, with no $\x$. Along a sampled lineage, mutations $g\to g'$ occur at the rate (LaMont Eq.~12)
+\begin{equation}
+  \mu^{\psi}_{gg'}(t)=\mu_{gg'}\,e^{\psi_{g'}(t)-\psi_g(t)} .
+  \label{eq:p4-eq12}
+\end{equation}
+\todo{Compare our treatment of the $g$-independent terms (dropped by gauge freedom) with LaMont App.~C, where the gauge shift $\xi(\x)=(1-\phi(\x))/N_e$ is chosen explicitly.}
+
+\paragraph{The running example.}
+Solving Eq.~\eqref{eq:p4-eq11} backward from $T=3$ ($N_e=1$, $\mu=0.4$, notebook \texttt{solve\_psi}) gives, with $\Delta\psi=\psi_2-\psi_1$ (the pulse is $2.3\le t<2.7$):
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{lcccccc}
+\toprule
+$t$ & $1.0$ & $2.0$ & $2.3$ & $2.5$ & $2.7$ & $2.9$ \\
+\midrule
+$\Delta\psi$ & $-0.81$ & $+0.60$ & $+1.95$ & $+1.02$ & $-0.46$ & $-0.18$ \\
+$e^{\Delta\psi}$: rate $1\to2$ along lineages $/\mu$ & $0.44$ & $1.83$ & $7.0$ & $2.76$ & $0.63$ & $0.83$ \\
+$e^{-\Delta\psi}$: rate $2\to1$ along lineages $/\mu$ & $2.25$ & $0.55$ & $0.14$ & $0.36$ & $1.59$ & $1.20$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+These are the dashed lines of Fig.~\ref{fig:p1-ancestors}b.
+Long before the pulse, the cost of genotype~2 dominates the future, so lineages avoid it.
+From about $t=2$, the future pulse dominates, and the rate $1\to2$ rises \emph{before} the pulse starts, peaking at its start ($7\times\mu$).
+After the pulse only the cost is left, and near $T$ there is no future left to anticipate: $\psi\to0$ and both rates return to $\mu$.
+The fitness potential is a time integral of the \emph{future} fitness, discounted at rate $1/N_e$; this is why the lineage rates lead the fitness.
+
+\begin{board}
+\textbf{Ancestral distribution:} $w_g(\x,t)=P(\text{ancestor at } t \text{ is } g\mid\x)$, $w_g(\x,T)=x_g$; $\ \Psi_g=\log(w_g/x_g)$.\\[2pt]
+\textbf{LaMont Eq.~4} (first-step analysis: Bayes for the parent, $L_{\x}$ for the population):
+\[
+  -\partial_tw_g=\sum_{g'}\Big(x_g\mu_{gg'}\frac{w_{g'}}{x_{g'}}-x_{g'}\mu_{g'g}\frac{w_g}{x_g}\Big)+L_{\x}w_g .
+\]
+\textbf{Feynman--Kac:} $v_g=e^{\Psi_g}=\E\big[e^{\int_t^T(f-\bar f)\,ds}\big]$ over neutral mutational paths: conditioning on survival.\\[2pt]
+\textbf{Weak selection:} $\Psi_g=\psi_g-\phi(\x)$, and
+\[
+  -\partial_t\psi_g=\sum_{g'}\mu_{gg'}\big(e^{\psi_{g'}-\psi_g}-1\big)+f_g-\frac{\psi_g}{N_e}\qquad\text{(LaMont Eq.~11)}.
+\]
+\textbf{Lineage rates:} $\mu_{gg'}e^{\psi_{g'}-\psi_g}$: no $\x$.
+\end{board}
+
+%==========================================================
+\subsubsection{(b) Control: an agent steering its mutations}
+%==========================================================
+
+\paragraph{The control problem.}
+Forget evolution, and consider an agent that moves between states $g$.
+\begin{itemize}
+  \item \emph{Passive dynamics.} Left alone, the agent jumps $g\to g'$ at rates $\mu_{gg'}$.
+  \item \emph{Control.} The agent can choose other jump rates $q_{g'}$ (from its current state $g$), at any time.
+  \item \emph{Reward.} In state $g$ it collects reward at rate $f_g(t)$.
+  \item \emph{Cost.} Deviating from the passive rates costs, per unit time, the KL divergence rate of the controlled process from the passive one,
+  \begin{equation}
+    \mathrm{KL}(q\,\|\,\mu)=\sum_{g'\neq g}\Big[q_{g'}\log\frac{q_{g'}}{\mu_{gg'}}-q_{g'}+\mu_{gg'}\Big].
+    \label{eq:p4-kl}
+  \end{equation}
+  \item \emph{Discount and horizon.} Future rewards are discounted at rate $1/N_e$, and the game ends at $T$.
+\end{itemize}
+\emph{Where Eq.~\eqref{eq:p4-kl} comes from.} In a step $dt$ from state $g$, the controlled agent jumps to $g'$ with probability $q_{g'}dt$ and stays with probability $1-\sum q\,dt$; the passive one with $\mu_{gg'}dt$ and $1-\sum\mu\,dt$. The KL divergence of these two one-step distributions is
+$\sum_{g'}q_{g'}dt\log\frac{q_{g'}}{\mu_{gg'}}+\big(1-\sum q\,dt\big)\log\frac{1-\sum q\,dt}{1-\sum\mu\,dt}$.
+With $\log(1-a\,dt)=-a\,dt+O(dt^2)$, the second term is $-\sum q\,dt+\sum\mu\,dt+O(dt^2)$, which gives Eq.~\eqref{eq:p4-kl} per unit time (LaMont Eqs.~A4--A6).
+The cost is zero if and only if $q=\mu$, and grows as the agent deviates from the passive rates.
+
+The \emph{value function} is the best total discounted reward-minus-cost the agent can expect from state $g$ at time $t$:
+\begin{equation}
+  \psi_g(t)=\max_{q}\;\E\Big[\int_t^Te^{-(s-t)/N_e}\Big(f_{g(s)}(s)-\mathrm{KL}\big(q(s)\,\|\,\mu\big)\Big)\,ds\;\Big|\;g(t)=g\Big],\qquad\psi_g(T)=0 .
+\end{equation}
+
+\paragraph{The HJB equation by first-step analysis.}
+Split $[t,T]$ into $[t,t+dt]$ and the rest, as for Eq.~\eqref{eq:p4-eq4}. In the first step the agent collects $(f_g-\mathrm{KL})\,dt$; afterwards it continues optimally from wherever it is, worth $\psi(t+dt)$, discounted by $e^{-dt/N_e}=1-dt/N_e+O(dt^2)$:
+\begin{equation*}
+  \psi_g(t)=\max_q\Big\{\big(f_g-\mathrm{KL}(q\|\mu)\big)dt+\Big(1-\frac{dt}{N_e}\Big)\Big[\psi_g(t+dt)+dt\sum_{g'}q_{g'}\big(\psi_{g'}-\psi_g\big)\Big]\Big\}+o(dt).
+\end{equation*}
+The bracket is the expected value one step later, written with the generator of the controlled jump process (as in part~2, Eq.~\ref{eq:p2-generator}). Subtracting $\psi_g(t+dt)$, dividing by $dt$ and letting $dt\to0$ gives the HJB equation (Eq.~\ref{eq:hjb} of the introduction):
+\begin{equation*}
+  -\partial_t\psi_g=f_g-\frac{\psi_g}{N_e}+\max_q\Big\{\sum_{g'}q_{g'}\big(\psi_{g'}-\psi_g\big)-\mathrm{KL}(q\|\mu)\Big\}.
+\end{equation*}
+The maximization was carried out in the introduction: the optimal rates are $q^*_{g'}=\mu_{gg'}e^{\psi_{g'}-\psi_g}$, and the maximum equals $\sum_{g'}\mu_{gg'}(e^{\psi_{g'}-\psi_g}-1)$. Inserting it gives exactly Eq.~\eqref{eq:p4-eq11}, and the optimal policy is the lineage rate \eqref{eq:p4-eq12}.
+For the control problem this is exact; the approximation is entirely on the evolution side.
+
+\emph{Example} (running example at $t=2.3$, $\Delta\psi=1.95$). The optimal agent in state~1 switches to~2 at rate $q^*=0.4\,e^{1.95}=2.80$, seven times the passive rate, and pays $\mathrm{KL}=2.80\log7.0-2.80+0.4=3.05$ per unit time for it. In state~2 it almost stops switching back ($q^*=0.057$), at a cost of $0.23$ per unit time. The pulse ahead pays for both.
+
+\begin{board}
+\textbf{Agent:} passive rates $\mu$, chosen rates $q$, reward $f_g$, cost $\mathrm{KL}(q\|\mu)=\sum[q\log\frac q\mu-q+\mu]$, discount $1/N_e$, horizon $T$.\\[2pt]
+\textbf{HJB} (first-step analysis): $-\partial_t\psi_g=f_g-\frac{\psi_g}{N_e}+\max_q\{\sum q(\psi_{g'}-\psi_g)-\mathrm{KL}\}$.\\[2pt]
+\textbf{Optimum:} $q^*=\mu\,e^{\psi_{g'}-\psi_g}$ $\Rightarrow$ max $=\sum\mu(e^{\psi_{g'}-\psi_g}-1)$ $\Rightarrow$ LaMont Eq.~11.
+\end{board}
+
+%==========================================================
+\subsubsection{(c) One equation, two readings}
+%==========================================================
+
+\paragraph{The match, term by term.}
+Parts (a) and (b) arrive at the same equation by different routes. Each term has a meaning in both:
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm} >{\raggedright\arraybackslash}p{5.1cm} >{\raggedright\arraybackslash}p{5.1cm}}
+\toprule
+\textbf{Term of Eq.~11} & \textbf{(a) Evolution} & \textbf{(b) Control} \\
+\midrule
+$\psi_g$ & log reproductive value (up to the shared $\phi$) & value function \\
+$f_g$ & fitness collected along the lineage, $e^{\int f}$ in Eq.~\eqref{eq:p4-fk} & reward rate \\
+$\sum\mu(e^{\psi_{g'}-\psi_g}-1)$ & neutral mutations of the lineage, Hopf--Cole transformed & best reward gain minus KL cost \\
+$-\psi_g/N_e$ & size-biasing of a finite population (the lineage pulls the population towards itself) & discount rate \\
+$\mu\,e^{\psi_{g'}-\psi_g}$ & mutation rate along sampled lineages & optimal policy \\
+$\psi_g(T)=0$ & at the sample there is no future & the game ends \\
+\bottomrule
+\end{tabular}
+\end{center}
+This is the dictionary of the introduction, now with the origin of each entry.
+
+\paragraph{What ``anticipation'' means.}
+Seen forward, sampled lineages mutate as an optimal agent would: they move into genotype~2 before the pulse, at a rate set by how much the pulse is worth and by how far ahead it is (discounted at $1/N_e$).
+There is no foresight. Each individual mutates at the passive rates $\mu$. The ancestors are, by construction, those whose random mutations happened to pay off, and conditioning on survival to $T$ weights each path by $e^{\int(f-\bar f)}$ (Eq.~\ref{eq:p4-fk}): the same weighting that makes the path of an optimal agent the most probable.
+The horizon of anticipation is $N_e$: fitness further than about $N_e$ in the future barely affects $\psi$ (Eq.~\ref{eq:p4-eq11}), because over that time the lineage is reshuffled with the rest of the population by drift.
+
+\paragraph{Why this solves the problem of part~3.}
+The exact likelihood needed the population path because the rates along the tree depended on $\x(t)$. In the weak-selection limit, the rates along sampled lineages, Eq.~\eqref{eq:p4-eq12}, depend only on $t$, through $\psi(t)$, which is obtained by solving the ODE~\eqref{eq:p4-eq11} once for each $\Theta$, backward from $T$. No average over $X$ is needed. Part~5 builds the likelihood of the tree from these rates; part~6 discusses what is lost by the weak-selection approximation.
+
+\begin{board}
+\textbf{One equation:} $-\partial_t\psi_g=\sum\mu(e^{\psi_{g'}-\psi_g}-1)+f_g-\psi_g/N_e$.\\[2pt]
+\textbf{Evolution:} log reproductive value, from conditioning on survival (Eq.~4 $\to$ Feynman--Kac $\to$ weak selection).\\[2pt]
+\textbf{Control:} value function of a KL-control agent with reward $f$ and discount $1/N_e$ (HJB, exact).\\[2pt]
+\textbf{Payoff:} lineage rates $\mu\,e^{\psi_{g'}-\psi_g}$ without $\x$ $\Rightarrow$ tractable likelihood (part~5). Anticipation $=$ conditioning on survival, not foresight.
+\end{board}
