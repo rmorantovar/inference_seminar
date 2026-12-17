@@ -44,24 +44,25 @@ Genotype~2 is $10\%$ of the population at $t$ but accounts for $63\%$ of the anc
 
 %----------------------------------------------------------
 \paragraph{Deriving LaMont Eq.~4: first-step analysis.}
-We relate $w$ at $t$ to $w$ at $t+dt$, as for the backward equation of part~2 (Eq.~\ref{eq:p2-backward}). Write $A(t)$ for the genotype of the ancestor at time $t$, and $\x'=\x(t+dt)$.
+We relate $w$ at $t$ to $w$ at $t+dt$, as for the backward equation of part~2 (Eq.~\ref{eq:p2-backward}). Write $\x'=\x(t+dt)$, and let $\alpha(t)$ be the genotype of the ancestor, at time $t$, of the individual sampled at $T$: a random genotype label, which changes along the lineage only where a mutation occurred, with $\alpha(T)$ the genotype of the sampled individual. It is a new kind of random variable: it describes a single lineage, not the population. By definition, $w_g(\x,t)=P\big(\alpha(t)=g\mid\x(t)=\x\big)$.
 
 \emph{Step 1: condition on the state at $t+dt$.} By the law of total probability, summing over the genotype $h$ of the ancestor at $t+dt$ and averaging over $\x'$,
 \begin{equation*}
-  w_g(\x,t)=\E_{\x'}\Big[\sum_h P\big(A(t+dt)=h\mid \x',\x\big)\;P\big(A(t)=g\mid A(t+dt)=h,\x',\x\big)\Big].
+  w_g(\x,t)=\E_{\x'}\Big[\sum_h P\big(\alpha(t+dt)=h\mid \x',\x\big)\;P\big(\alpha(t)=g\mid \alpha(t+dt)=h,\x',\x\big)\Big].
 \end{equation*}
 
-\emph{Step 2: the first factor is $w$ at $t+dt$.} Which individual at $t+dt$ is the ancestor of the sample depends only on what happens after $t+dt$, and given $\x'$ that does not depend on $\x(t)$ (Markov property). So $P(A(t+dt)=h\mid\x',\x)=w_h(\x',t+dt)$.
+\emph{Step 2: the first factor is $w$ at $t+dt$.} Which individual at $t+dt$ is the ancestor of the sample depends only on what happens after $t+dt$, and given $\x'$ that does not depend on $\x(t)$ (Markov property). So $P(\alpha(t+dt)=h\mid\x',\x)=w_h(\x',t+dt)$.
 
 \emph{Step 3: the second factor is the backward jump of part~3.} The ancestor at $t+dt$ is a genotype-$h$ individual. Whether it will be an ancestor of the sample depends only on its genotype and on the future (exchangeability), not on whether it is a fresh mutant. So its parent has the genotype of the parent of a random genotype-$h$ individual: by Bayes' rule (Eq.~\ref{eq:p3-murev}),
 \begin{equation*}
-  P\big(A(t)=g\mid A(t+dt)=h\big)=
+  P\big(\alpha(t)=g\mid \alpha(t+dt)=h,\,\x',\x\big)=
   \begin{cases}
     \mu_{gh}\,\dfrac{x_g}{x_h}\,dt & g\neq h \quad\text{(fresh mutant $g\to h$)},\\[8pt]
     1-\displaystyle\sum_{g'\neq g}\mu_{g'g}\,\frac{x_{g'}}{x_g}\,dt & g=h \quad\text{(no mutation)},
   \end{cases}
 \end{equation*}
-up to $O(dt^2)$.
+up to $o(dt)$.
+Strictly, the ancestor at $t+dt$ is one of the genotype-$h$ individuals at $t+dt$, whose fraction is $x'_h$, so the denominator should be $x'_h$; the numerator refers to the parents, at $t$, so $x_g$ is right. Drift moves the composition by $\x'-\x=O(\sqrt{dt})$, and the term already carries a factor $dt$, so replacing $x'_h$ by $x_h$ costs $O(dt^{3/2})=o(dt)$.
 
 \emph{Step 4: combine.} Inserting both factors,
 \begin{equation*}
@@ -98,7 +99,7 @@ Selection does not appear explicitly; it enters through $L_{\x}$ (the term $x_h(
 \paragraph{What a sampled lineage does, forward in time (LaMont Eq.~7).}
 Follow the ancestral lineage forward, from $t$ to $t+dt$. By Bayes' rule, a second time,
 \begin{align*}
-  P\big(A(t+dt)=g'\mid A(t)=g\big)&=\frac{P\big(A(t)=g\mid A(t+dt)=g'\big)\,P\big(A(t+dt)=g'\big)}{P\big(A(t)=g\big)}\\
+  P\big(\alpha(t+dt)=g'\mid \alpha(t)=g\big)&=\frac{P\big(\alpha(t)=g\mid \alpha(t+dt)=g'\big)\,P\big(\alpha(t+dt)=g'\big)}{P\big(\alpha(t)=g\big)}\\
   &=\mu_{gg'}\frac{x_g}{x_{g'}}\,dt\;\frac{w_{g'}}{w_g}
   \;=\;\mu_{gg'}\,\frac{v_{g'}}{v_g}\,dt ,
 \end{align*}

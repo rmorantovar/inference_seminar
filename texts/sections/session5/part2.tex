@@ -209,17 +209,62 @@ $u(\x,t)=u(\x,t+dt)+dt\,L_{\x}u(\x,t+dt)+o(dt)$. In the limit $dt\to0$,
 the \emph{backward Kolmogorov equation}. Here $\partial_t$ is a partial derivative at fixed $\x$, and $L_{\x}$ acts on the state we condition on, not on the state at $T$.
 The equation is solved from $T$ back to $t$: each step moves the time at which we condition on $\x$ one step earlier. This is what the paper means by ``the adjoint Kimura diffusion operator ($L_x$), which moves the $x$-conditioning backward in time''. (``Adjoint'' there refers to its relation with the forward operator $L^\dagger_x$ below: each is the adjoint of the other.)
 
-The probability density $p(\x,t)$ of the composition instead evolves forward.
-By Eq.~\eqref{eq:p2-generator}, the average of $F$ changes at the rate $\frac{d}{dt}\E[F(\x(t))]=\E[(L_{\x}F)(\x(t))]$. Writing both averages with $p$,
+The probability density $p(\x,t)$ of the composition instead evolves forward. We derive its equation for two genotypes, $x\in[0,1]$; the steps are the same for $k$ genotypes.
+
+\emph{Step 1: two averages.} Let $p(x,t)$ be the density of $x(t)$ (from a given initial distribution, with no conditioning at $t$), and $p(x'\mid x)$ the probability density of moving from $x$ to $x'$ in a step $dt$. The unconditional average of $F$ at $t+dt$ can be written in two ways.
+Directly, with the density at $t+dt$:
 \begin{equation*}
-  \int F\,\partial_t p\,d\x \;=\; \int (L_{\x}F)\,p\,d\x \;=\; \int F\,(L^\dagger_{\x}p)\,d\x ,
+  \E\big[F(x(t+dt))\big]=\int_0^1 F(x')\,p(x',t+dt)\,dx' .
 \end{equation*}
-where the adjoint $L^\dagger_{\x}$ is obtained by moving the derivatives from $F$ to $p$ by integration by parts (assuming the boundary terms vanish). For two genotypes,
+Or by conditioning on the state at $t$ (law of total expectation): an inner average over $x'$ with $x$ fixed, which is Eq.~\eqref{eq:p2-generator}, and an outer average over $x$ with the density $p(x,t)$:
+\begin{align*}
+  \E\big[F(x(t+dt))\big]&=\int_0^1 dx\;p(x,t)\underbrace{\int_0^1 dx'\;p(x'\mid x)\,F(x')}_{=\,F(x)+dt\,L_xF(x)+o(dt)}\\
+  &=\int_0^1F(x)\,p(x,t)\,dx+dt\int_0^1\big(L_xF\big)(x)\,p(x,t)\,dx+o(dt).
+\end{align*}
+Equating the two, renaming $x'\to x$ in the first, subtracting $\int F\,p(x,t)\,dx$, dividing by $dt$ and letting $dt\to0$:
+\begin{equation}
+  \int_0^1F(x)\,\partial_tp(x,t)\,dx \;=\; \int_0^1\big(L_xF\big)(x)\;p(x,t)\,dx .
+  \label{eq:p2-weak}
+\end{equation}
+This is $\frac{d}{dt}\E[F(x(t))]=\E[(L_xF)(x(t))]$ with both averages written out. The right side has the derivatives on $F$; to read off an equation for $p$ we move them onto $p$.
+
+\emph{Step 2: integrate by parts.} With $L_xF=M\,F'+\frac12V\,F''$ (Eq.~\ref{eq:p2-kimura2}), take the two terms separately. The first-order term, once:
+\begin{equation*}
+  \int_0^1 (Mp)\,F'\,dx \;=\; \Big[M\,p\,F\Big]_0^1-\int_0^1 F\;\partial_x(Mp)\,dx .
+\end{equation*}
+The second-order term, twice:
+\begin{equation*}
+  \int_0^1 \tfrac12(Vp)\,F''\,dx
+  \;=\;\Big[\tfrac12V\,p\,F'\Big]_0^1-\int_0^1 \partial_x\big(\tfrac12Vp\big)\,F'\,dx
+  \;=\;\Big[\tfrac12V\,p\,F'-F\,\partial_x\big(\tfrac12Vp\big)\Big]_0^1+\int_0^1 F\;\tfrac12\partial_x^2(Vp)\,dx .
+\end{equation*}
+Adding the two,
+\begin{equation*}
+  \int_0^1 (L_xF)\,p\,dx \;=\; \int_0^1 F\;\Big[-\partial_x(Mp)+\tfrac12\partial_x^2(Vp)\Big]dx \;+\; \Big[F\,J+\tfrac12V\,p\,F'\Big]_0^1,
+  \qquad J\equiv Mp-\tfrac12\partial_x(Vp).
+\end{equation*}
+$J$ is the probability flux: the rate at which probability crosses the point $x$.
+We assume the boundary terms vanish: no probability flows out of $[0,1]$ ($J=0$ at $x=0,1$), and $Vp\to0$ there ($V=x(1-x)$ vanishes at the boundaries). This is the case with mutation, which keeps the population away from fixation. Without mutation, probability accumulates at $x=0$ and $x=1$ (fixation), and a density alone no longer describes the state; we do not need that case here.
+
+\emph{Step 3: the adjoint and the forward equation.} Define the adjoint operator by $L^\dagger_xp\equiv-\partial_x(Mp)+\tfrac12\partial_x^2(Vp)$. Step~2 says
+\begin{equation*}
+  \int_0^1 (L_xF)\;p\,dx \;=\; \int_0^1 F\;(L^\dagger_xp)\,dx ,
+\end{equation*}
+the definition of an adjoint: $L_x$ acting on $F$ inside the average equals $L_x^\dagger$ acting on $p$. Inserting this in Eq.~\eqref{eq:p2-weak},
+$\int_0^1F\,\big(\partial_tp-L^\dagger_xp\big)\,dx=0$.
+This holds for every test function $F$. Choosing $F$ concentrated around any point $x_0$ (a narrow bump) picks out the value of the bracket at $x_0$, so the bracket vanishes everywhere.
+For two genotypes,
 \begin{equation}
   \partial_t p \;=\; L^\dagger_x\, p \;=\; -\partial_x\big(M\,p\big) + \tfrac12\,\partial_x^2\big(V\,p\big),
   \label{eq:p2-forward}
 \end{equation}
 the \emph{forward Kolmogorov} (Fokker--Planck) equation. The paper calls $L^\dagger_x$ the forward Fisher--Kimura generator (LaMont Fig.~1a).
+Its two terms have a direct reading. $-\partial_x(Mp)$ is a continuity equation: probability is carried along by the mean change, like a fluid moving with velocity $M$. $\tfrac12\partial_x^2(Vp)$ spreads it out, like diffusion. With $F=1$ (so $L_xF=0$), Eq.~\eqref{eq:p2-weak} gives $\frac{d}{dt}\int p\,dx=0$: total probability is conserved, as long as no flux leaves through the boundaries.
+For $k$ genotypes the same steps, with the Kimura operator~\eqref{eq:p2-kimura}, give $L^\dagger_{\x}p=-\sum_h\partial_h(M_hp)+\frac1{2N_e}\sum_{h,h'}\partial_h\partial_{h'}\big[x_h(\delta_{hh'}-x_{h'})\,p\big]$.
+
+\emph{The same structure for a matrix.} For the single individual of the generator example, with states $g\in\{1,2\}$, the average of $F$ is $\sum_gp_gF_g$, and
+$\sum_gp_g\,(LF)_g=\sum_{g,g'}p_g\,L_{gg'}\,F_{g'}=\sum_{g'}F_{g'}\,\big(L^{\mathsf T}p\big)_{g'}$:
+moving $L$ from $F$ to $p$ transposes it, so $\partial_tp=L^{\mathsf T}p$. Integration by parts plays, for the differential operator $L_x$, the role of the transpose.
 
 \begin{center}
 \renewcommand{\arraystretch}{1.3}
